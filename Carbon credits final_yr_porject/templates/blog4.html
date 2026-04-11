@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Credits Explained | CarbonX</title>
+
+    <link rel="stylesheet" href="static/CSS/blogs.css">
+    <link rel="stylesheet" href="static/CSS/home.css">
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>How CarbonX Calculates Your Carbon Footprint</h1>
+            <p>Breaking down how your daily activities translate into measurable emissions.</p>
+        </div>
+    </section>
+
+    <!-- CONTENT -->
+    <div class="container">
+
+        <!-- SECTION 1 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64">
+            <div class="text">
+                <h2>Not All Offsets Are the Same</h2>
+                <p>
+                    When people hear “carbon offset,” they often think of tree planting. While reforestation is
+                    important, it’s only one part of a much broader ecosystem of climate projects. Each type of project
+                    addresses emissions in a different way, and understanding these differences helps users make more
+                    informed decisions.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e">
+            <div class="text">
+                <h2>Reforestation and Nature-Based Solutions</h2>
+                <p>
+                    Reforestation projects focus on restoring forests that absorb CO₂ from the atmosphere. Trees act as
+                    natural carbon sinks, storing carbon as they grow. Beyond emissions, these projects also improve
+                    biodiversity, protect ecosystems, and support local communities.
+
+                    However, they require long-term commitment. The impact depends on the survival and growth of the
+                    forest over time.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7">
+            <div class="text">
+                <h2>Renewable Energy Projects </h2>
+                <p>
+                    Renewable energy offsets come from projects that replace fossil fuel-based power with cleaner
+                    alternatives like wind or solar. Instead of removing existing carbon, these projects prevent future
+                    emissions.
+
+                    They are often more immediate in impact, as they directly reduce reliance on high-emission energy
+                    sources.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1526779259212-939e64788e3c">
+            <div class="text">
+                <h2>Methane Capture and Industrial Solutions</h2>
+                <p>
+                    Methane is a greenhouse gas significantly more potent than CO₂. Projects that capture methane from
+                    landfills or agricultural systems prevent it from entering the atmosphere.
+
+                    These are highly effective in terms of short-term impact and are often considered among the most
+                    efficient offset types.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 5 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7">
+            <div class="text">
+                <h2>Choosing What Matters</h2>
+                <p>
+                    The “best” offset project depends on your priorities—whether you value long-term ecological
+                    restoration, immediate emission reduction, or technological solutions. CarbonX aims to present these
+                    options clearly, allowing users to align their choices with their values.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

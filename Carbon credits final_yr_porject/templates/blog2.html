@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Credits Explained | CarbonX</title>
+
+    <link rel="stylesheet" href="static/CSS/blogs.css">
+    <link rel="stylesheet" href="static/CSS/home.css">
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>How CarbonX Calculates Your Carbon Footprint</h1>
+            <p>Breaking down how your daily activities translate into measurable emissions.</p>
+        </div>
+    </section>
+
+    <!-- CONTENT -->
+    <div class="container">
+
+        <!-- SECTION 1 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64">
+            <div class="text">
+                <h2>Understanding Personal Emissions</h2>
+                <p>
+                    EEvery individual contributes to carbon emissions through a combination of daily
+                    activities—transportation, electricity usage, food consumption, and purchasing habits. While these
+                    actions may seem small in isolation, their cumulative impact over time is significant. The
+                    challenge, however, is that emissions are invisible. You cannot directly see the carbon released
+                    when you drive a car or use electricity, which makes it difficult to understand your real impact.
+
+                    CarbonX addresses this gap by translating everyday behavior into measurable emissions. Instead of
+                    abstract numbers, it provides a structured way to quantify your environmental footprint based on
+                    inputs you already understand—distance traveled, energy consumed, or lifestyle choices.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e">
+            <div class="text">
+                <h2>How the Calculation Works</h2>
+                <p>
+                    At its core, CarbonX relies on standardized emission factors—data sets used globally to estimate how
+                    much CO₂ is produced by specific activities. For example, driving one kilometer in a petrol car
+                    emits a certain average amount of CO₂ depending on fuel efficiency. Similarly, electricity
+                    consumption is linked to emissions based on how that electricity is generated (coal, renewable,
+                    etc.).
+
+                    When a user inputs their data, CarbonX maps those inputs to these emission factors. The platform
+                    does not guess—it applies consistent, research-backed conversion logic. While these calculations are
+                    estimates, they are grounded in widely accepted environmental models used by governments and
+                    organizations worldwide.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7">
+            <div class="text">
+                <h2>Why Estimates Still Matter</h2>
+                <p>
+                    A common misconception is that carbon calculators need to be perfectly accurate to be useful. In
+                    reality, their primary value lies in directional insight, not exact measurement. Even if the number
+                    isn’t precise to the last decimal, it clearly highlights which activities contribute the most to
+                    your footprint.
+
+                    For most users, this is the turning point. Seeing that transportation or electricity dominates their
+                    emissions provides clarity and creates a basis for meaningful change.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1526779259212-939e64788e3c">
+            <div class="text">
+                <h2>Turning Data into Action</h2>
+                <p>
+                    What makes CarbonX different is that it doesn’t stop at calculation. Awareness alone rarely leads to
+                    change. The platform connects your calculated footprint directly to actionable steps—specifically,
+                    the ability to offset emissions through verified projects.
+
+                    This creates a closed loop:
+
+                    Measure your impact
+                    Understand where it comes from
+                    Take action to reduce or offset it
+
+                    That transition—from passive awareness to active participation—is what makes the system valuable.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 5 -->
+    </div>
+
+    {% include 'footer.html' %}
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

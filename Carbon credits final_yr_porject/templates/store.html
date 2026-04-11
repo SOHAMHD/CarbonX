@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CarbonX Store</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+
+
+</head>
+
+<body>
+
+
+    {% include 'navbar.html' %}
+    <!-- HERO SEARCH -->
+
+    <section class="hero">
+
+        <h1>Browse <span>Carbon Offset</span> Projects</h1>
+
+        <div class="search-bar">
+
+            <input type="text" id="searchInput" placeholder="search">
+
+            <div id="suggestions" class="suggestions-box"></div>
+
+            <button class="search-btn">
+                <img src="{{ url_for('static', filename='images/search-outline.svg') }}">
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="offset-steps">
+
+        <h2>How Carbon Offsetting Works</h2>
+
+        <div class="steps-container">
+
+            <div class="step active">
+                <div class="circle">1</div>
+                <p>Calculate</p>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="step">
+                <div class="circle">2</div>
+                <p>Browse</p>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="step">
+                <div class="circle">3</div>
+                <p>Purchase</p>
+            </div>
+
+            <div class="line"></div>
+
+            <div class="step">
+                <div class="circle">4</div>
+                <p>Track</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+
+    <!-- PRODUCTS GRID -->
+
+    <section class="products">
+
+        <div class="grid">
+            <div class="featured-card">
+
+                <div class="featured-badge">
+                    FEATURED PROJECT
+                </div>
+
+                <div class="featured-content">
+
+                    <h2 class="featured-title">
+                        Amazon Rainforest Protection
+                    </h2>
+
+                    <p class="featured-desc">
+                        REDD+ · 12M hectares protected · Gold Standard · Brazil · Indigenous community co-benefits
+                        included
+                    </p>
+
+                </div>
+
+                <div class="featured-footer">
+
+                    <span class="featured-price">
+                        $9.50 <small>/tonne CO₂e</small>
+                    </span>
+
+
+
+                </div>
+            </div>
+            {% for product in products %}
+
+            <div class="card" data-name="{{ product.name }}" data-category="{{ product.category }}">
+
+                <div class="badge">VCS</div>
+
+                <a href="/product/{{ product.id }}"><img
+                        src="{{ url_for('static', filename='images/' + product.image) }}"></a>
+
+                <h3><a href="/product/{{ product.id }}">{{ product.name }}</a></h3>
+
+                <p class="location">{{ product.category }}</p>
+
+                <div class="price-row">
+
+                    <span class="price">${{ product.price }}</span>
+
+                    <div class="cart-controls">
+
+                        {% if product.id in cart_dict %}
+
+                        <!-- SHOW QTY BOX -->
+                        <div id="qty-box-{{ product.id }}" class="qty-box">
+
+                            <button onclick="updateCart('{{ product.id }}', -1)">-</button>
+
+                            <span id="qty-{{ product.id }}">
+                                {{ cart_dict[product.id] }}
+                            </span>
+
+                            <button onclick="updateCart('{{ product.id }}', 1)">+</button>
+
+                        </div>
+
+                        <!-- HIDE ADD BUTTON -->
+                        <button id="add-btn-{{ product.id }}" style="display:none;"
+                            onclick="addToCart('{{ product.id }}')">
+                            Add to Cart
+                        </button>
+
+                        {% else %}
+
+                        <!-- SHOW ADD BUTTON -->
+                        <button id="add-btn-{{ product.id }}" onclick="addToCart('{{ product.id }}')">
+                            Add to Cart
+                        </button>
+
+                        <!-- HIDE QTY -->
+                        <div id="qty-box-{{ product.id }}" class="qty-box" style="display:none;">
+                            <button onclick="updateCart('{{ product.id }}', -1)">-</button>
+                            <span id="qty-{{ product.id }}">1</span>
+                            <button onclick="updateCart('{{ product.id }}', 1)">+</button>
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+
+
+    <section class="stats-section">
+
+        <h2 class="stats-title">Our Impact</h2>
+
+        <div class="stats">
+
+            <div class="stat-box">
+                <h2>5.0M+</h2>
+                <p>Tonnes Offset</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>38</h2>
+                <p>Projects</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>2.4K+</h2>
+                <p>Customers</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>18</h2>
+                <p>Countries</p>
+            </div>
+
+        </div>
+
+    </section>
+    {% include 'footer.html' %}
+
+    <script>
+        const productsData = [
+
+            {% for product in products %}        {
+            id: "{{ product.id }}",
+                name: "{{ product.name }}",
+                    category: "{{ product.category }}"
+        } {% if not loop.last %}, {% endif %}
+        {% endfor %}
+];
+    </script>
+
+
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+
+</body>
+
+</html>

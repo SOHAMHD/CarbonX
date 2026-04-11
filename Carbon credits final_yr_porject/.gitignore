@@ -1,0 +1,18 @@
+# VS Code
+.vscode/
+.antigravity/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+env/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db

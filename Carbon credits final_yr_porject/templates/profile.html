@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile — CarbonX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+    <div class="profile-container">
+
+        <!-- USER INFO -->
+        <div class="profile-header">
+            <img src="{{ url_for('static', filename='avatars/' + user.avatar) }}" class="avatar"
+                onerror="this.style.display='none'">
+            <h2>{{ user.username }}</h2>
+            <p>{{ user.email }}</p>
+        </div>
+
+        <!-- ── CARBON DASHBOARD ── -->
+
+
+        <!-- ── ORDERS ── -->
+        <div class="orders-section">
+            <div class="orders-title">&#128230; My Orders</div>
+            {% if orders %}
+            {% for order in orders %}
+            <div class="order-card">
+                <div>
+                    <div class="order-num">{{ order.order_number }}</div>
+                    <div class="order-date">{{ order.created_at.strftime("%d %b %Y, %H:%M") }}</div>
+                </div>
+                <div class="order-meta">
+                    <div class="order-co2">&#127807; {{ order.total_co2_offset }}t CO&#8322; offset</div>
+                    <div class="order-amt">${{ "%.2f"|format(order.total_amount) }}</div>
+                    <div class="order-status">&#10003; {{ order.status }}</div>
+                    <a href="/order/{{ order.id }}" class="order-view">View &#8594;</a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="order-empty">
+                <div style="font-size:2rem;margin-bottom:.5rem">&#128233;</div>
+                No orders yet. <a href="/store" style="color:var(--gd);font-weight:700">Browse carbon credit
+                    projects</a> to get started.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- CART -->
+        <div class="profile-section">
+            <h2><a href="/cart">Your Cart</a></h2>
+            {% if cart_items %}
+            <div class="profile-cart">
+                {% for item in cart_items %}
+                <div class="cart-card">
+                    <img src="{{ url_for('static', filename='images/' + item.image) }}"
+                        onerror="this.style.display='none'">
+                    <div class="cart-details">
+                        <h3>{{ item.product_name }}</h3>
+                    </div>
+                    <div class="cart-actions">
+                        <div class="cart-qty"><span>Qty: {{ item.quantity }}</span></div>
+                        <div class="cart-price">${{ "%.2f"|format(item.price * item.quantity) }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>Your cart is empty</p>
+            {% endif %}
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="account-section">
+            <h2>Account Settings</h2>
+            <div class="settings-list">
+                <a href="/change-password" class="setting-item">Change Password</a>
+                <a href="{{ url_for('logout') }}" class="setting-item logout">Logout</a>
+            </div>
+        </div>
+    </div>
+    {% include 'footer.html' %}
+
+    <script>
+        async function loadDash() {
+            try {
+                const r = await fetch('/api/dashboard');
+                const d = await r.json();
+                if (!d.has_data) return;
+                const meta = document.getElementById('ds-meta');
+                if (meta) meta.textContent = 'Last calculated: ' + (d.calculated_at || '—');
+                const os = d.offset_summary || { total_offset: 0, net_co2: d.total, pct_offset: 0, still_needed: d.total };
+                const t = d.total, isF = d.mode === 'factory';
+                const vp = (((t - 4.7) / 4.7) * 100).toFixed(0);
+                const gap = Math.max(0, t - 2.0).toFixed(2);
+                document.getElementById('ds-content').innerHTML = `
+      <div class="d-kr">
+        <div class="d-k hi"><div class="d-kl">Annual Footprint</div><div class="d-kv">${t.toFixed(2)}<sub> t</sub></div><div class="d-ks">tonnes CO&#8322;e / year</div></div>
+        <div class="d-k"><div class="d-kl">Monthly Average</div><div class="d-kv">${(t / 12).toFixed(2)}<sub> t</sub></div><div class="d-ks">per month</div></div>
+        <div class="d-k"><div class="d-kl">vs Global Avg (4.7t)</div><div class="d-kv">${Math.abs(vp)}<sub>%</sub></div><div class="d-ks"><span class="dtag ${t > 4.7 ? 'dtr' : 'dtg'}">${t > 4.7 ? 'above' : 'below'} avg</span></div></div>
+        <div class="d-k"><div class="d-kl">Net Zero Gap</div><div class="d-kv">${gap}<sub> t</sub></div><div class="d-ks">to reach 2.0t</div></div>
+      </div>
+      <div class="d-off">
+        <div class="d-ot">
+          <div><div class="d-ottl">&#127807; Carbon Offset Progress</div><div style="font-size:.68rem;color:#4d7254;margin-top:.08rem">From your purchased carbon credits</div></div>
+          <div style="text-align:right"><div class="d-opct">${os.pct_offset}%</div><div style="font-size:.63rem;color:#4d7254">offset</div></div>
+        </div>
+        <div class="d-otrk"><div class="d-ofil" id="p-ofil" style="width:0%"></div></div>
+        <div class="d-olb"><span>${os.total_offset}t offset</span><span>Net: ${os.net_co2}t</span><span>${os.still_needed}t still needed</span></div>
+      </div>
+      <div class="d-cg">
+        <div class="d-cc"><div class="d-cct">Emission Sources</div><div class="d-ccs">Where your CO&#8322; comes from</div><canvas id="p-dc" style="max-height:180px"></canvas></div>
+        <div class="d-cc"><div class="d-cct">Offset vs Footprint</div><div class="d-ccs">Your credits vs your emissions</div><canvas id="p-ic" style="max-height:180px"></canvas></div>
+      </div>`;
+                setTimeout(() => { const f = document.getElementById('p-ofil'); if (f) f.style.width = os.pct_offset + '%'; }, 300);
+                const dCols = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#a78bfa', '#ec4899'];
+                const ents = Object.entries(d.breakdown).filter(([, v]) => v > 0);
+                new Chart(document.getElementById('p-dc').getContext('2d'), {
+                    type: 'doughnut', data: { labels: ents.map(([k]) => k), datasets: [{ data: ents.map(([, v]) => v), backgroundColor: dCols, borderWidth: 2, borderColor: '#0d180f' }] },
+                    options: { cutout: '63%', plugins: { legend: { position: 'bottom', labels: { color: '#4d7254', font: { size: 9 }, boxWidth: 9, padding: 7 } } } }
+                });
+                const netCo2 = Math.max(0, t - os.total_offset);
+                new Chart(document.getElementById('p-ic').getContext('2d'), {
+                    type: 'bar', data: { labels: ['Your Footprint', 'Offset', 'Net Remaining'], datasets: [{ data: [t, os.total_offset, netCo2], backgroundColor: ['#ef4444', '#22c55e', '#f59e0b'], borderRadius: 8, borderWidth: 0 }] },
+                    options: { plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#182519' }, ticks: { color: '#4d7254', font: { size: 9 } } }, y: { grid: { color: '#182519' }, ticks: { color: '#4d7254', font: { size: 9 } } } } }
+                });
+            } catch (e) { console.error('Dashboard load failed:', e); }
+        }
+        loadDash();
+    </script>
+
+
+</body>
+
+</html>

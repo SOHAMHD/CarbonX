@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | CarbonX</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .error {
+            color: #ef4444;
+            font-size: 0.85rem;
+        }
+    </style>
+
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- 🔥 HEADER (EXTREME ENDS) -->
+    <header class="fixed top-0 left-0 w-full z-50 backdrop-blur-lg bg-white/70 border-b border-gray-200">
+
+        <div class="w-full px-8 py-4 flex items-center justify-between">
+
+            <!-- LEFT -->
+            <div class="text-xl font-bold text-green-600">
+                🌱 CarbonX
+            </div>
+
+            <!-- RIGHT -->
+            <div class="flex items-center gap-8">
+
+                <nav class="hidden md:flex items-center gap-6 text-gray-700 font-medium">
+                    <a href="/" class="hover:text-green-600 transition">Home</a>
+                    <a href="/store" class="hover:text-green-600 transition">Store</a>
+                    <a href="/calculator" class="hover:text-green-600 transition">Calculator</a>
+                    <a href="/about" class="hover:text-green-600 transition">About</a>
+                </nav>
+
+                <a href="/signup" class="text-gray-700 hover:text-green-600 font-medium transition">
+                    Sign Up
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- SPACING -->
+    <div class="pt-28 flex items-center justify-center min-h-screen">
+
+        <!-- CARD -->
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+
+            <h2 class="text-2xl font-bold text-center">Welcome Back</h2>
+            <p class="text-gray-500 text-center mb-6">Login to CarbonX</p>
+
+            <form method="POST" id="loginForm">
+
+                <input type="email" name="email" id="email" placeholder="Email"
+                    class="w-full p-3 mb-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                <p id="emailError" class="error"></p>
+
+                <input type="password" name="password" id="password" placeholder="Password"
+                    class="w-full p-3 mt-3 mb-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                <p id="passwordError" class="error"></p>
+
+                <button type="submit"
+                    class="w-full bg-green-600 text-white py-3 rounded-lg mt-4 hover:bg-green-700 transition">
+                    Login
+                </button>
+
+            </form>
+
+            <p class="text-center mt-4 text-sm">
+                Don't have an account?
+                <a href="/signup" class="text-green-600 font-semibold">Sign up</a>
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- 🔥 VALIDATION SCRIPT -->
+    <script>
+        const form = document.getElementById("loginForm");
+
+        form.addEventListener("submit", function (e) {
+            let valid = true;
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            // EMAIL VALIDATION
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById("emailError").innerText = "Enter a valid email";
+                valid = false;
+            } else {
+                document.getElementById("emailError").innerText = "";
+            }
+
+            // PASSWORD VALIDATION
+            if (password.length < 6) {
+                document.getElementById("passwordError").innerText = "Password must be at least 6 characters";
+                valid = false;
+            } else {
+                document.getElementById("passwordError").innerText = "";
+            }
+
+            if (!valid) e.preventDefault();
+        });
+    </script>
+
+</body>
+
+</html>

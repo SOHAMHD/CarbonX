@@ -1,0 +1,80 @@
+<header class="header">
+
+    <div class="logo">🌱 CarbonX</div>
+
+    <nav class="nav">
+
+        <a href="/">Home</a>
+        <a href="/store">Projects</a>
+        <a href="/about">About</a>
+        <a href="/calculator">Calculate</a>
+        <a href="/cart" class="cart-link">
+
+            Cart
+
+            {% if cart_count > 0 %}
+            <span class="cart-badge">{{ cart_count }}</span>
+            {% endif %}
+
+        </a>
+        {% if current_user.is_authenticated %}
+
+        <div class="user-avatar" onclick="openMenu()" title="Profile">
+            {{ current_user.username[0]|upper }}
+        </div>
+
+        {% else %}
+
+        <a href="{{ url_for('login', next=request.path) }}">Login</a>
+
+        {% endif %}
+
+    </nav>
+
+</header>
+
+
+{% if current_user.is_authenticated %}
+
+<div id="userMenu" class="side-menu">
+
+    <div class="menu-header">
+
+        <div class="menu-profile">
+
+            <div class="avatar">
+                {{ current_user.username[0]|upper }}
+            </div>
+
+            <div class="profile-text">
+                <span class="username">
+                    {{ current_user.username }}
+                </span>
+
+                <small>Carbon Investor</small>
+            </div>
+
+        </div>
+
+        <button class="close-btn" onclick="closeMenu()">✕</button>
+
+    </div>
+
+
+    <div class="menu-links">
+
+        <a href="/profile">My Profile</a>
+        <a href="#">Orders</a>
+        <a href="/cart">My Cart</a>
+        <a href="#">Settings</a>
+
+
+        <hr>
+
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+
+    </div>
+
+</div>
+
+{% endif %}

@@ -1,0 +1,480 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* font-family: "Inter", sans-serif; */
+    font-family: 'Poppins', sans-serif;
+
+}
+
+
+
+.cart-container {
+    width: 85%;
+    margin: 100px auto;
+}
+
+/* GRID LAYOUT */
+.cart-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+}
+
+/* CART CARD */
+.cart-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+
+    margin-bottom: 15px;
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.cart-card img {
+    width: 120px;
+    border-radius: 10px;
+}
+
+.cart-details {
+    flex: 1;
+    margin-left: 20px;
+}
+
+.cart-details h3 {
+    margin: 0;
+}
+
+.cart-details p {
+    color: #666;
+}
+
+/* ACTIONS */
+.cart-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.cart-qty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cart-qty button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #16a34a;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cart-price {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.remove-btn {
+    background: #ef4444;
+    border: none;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* SUMMARY */
+.cart-summary {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    height: fit-content;
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    font-size: 18px;
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 12px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* EMPTY CART */
+.empty-cart {
+    text-align: center;
+    margin-top: 100px;
+}
+
+.empty-icon {
+    font-size: 80px;
+}
+
+.shop-btn {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 40px;
+
+    background: rgba(17, 24, 39, 0.95);
+    /* dark grey */
+    backdrop-filter: blur(10px);
+
+    border-bottom: 1px solid #1f2937;
+    z-index: 1000;
+}
+
+/* LOGO */
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #4ade80;
+}
+
+/* NAV */
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #d1d5db;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.nav a:hover {
+    color: #4ade80;
+}
+
+/* ================= CART ================= */
+.cart-link {
+    position: relative;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -12px;
+
+    background: #22c55e;
+    color: white;
+
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 999px;
+}
+
+/* ================= USER ICON ================= */
+.user-icon {
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    filter: invert(1);
+    transition: 0.3s;
+}
+
+.user-icon:hover {
+    transform: scale(1.1);
+}
+
+/* ================= SIDE MENU ================= */
+.side-menu {
+    position: fixed;
+    top: 0;
+    right: -350px;
+    /* hidden initially */
+    width: 320px;
+    height: 100%;
+
+    background: #111827;
+    color: white;
+
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.4);
+
+    transition: right 0.3s ease;
+    z-index: 2000;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* ACTIVE MENU */
+.side-menu.active {
+    right: 0;
+}
+
+/* MENU HEADER */
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px;
+    border-bottom: 1px solid #1f2937;
+}
+
+/* PROFILE SECTION */
+.menu-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* AVATAR */
+.avatar {
+    width: 40px;
+    height: 40px;
+
+    background: #22c55e;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+    border-radius: 50%;
+}
+
+/* TEXT */
+.profile-text .username {
+    font-weight: 600;
+    color: #111827;
+}
+
+.profile-text small {
+    color: #9ca3af;
+}
+
+/* CLOSE BUTTON */
+.close-btn {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* ================= MENU LINKS ================= */
+.menu-links {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.menu-links a {
+    text-decoration: none;
+    color: #d1d5db;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.menu-links a:hover {
+    color: #4ade80;
+}
+
+/* LOGOUT */
+.logout {
+    color: #f87171 !important;
+}
+
+/* DIVIDER */
+.menu-links hr {
+    border: none;
+    border-top: 1px solid #1f2937;
+    margin: 10px 0;
+}
+
+.user-avatar {
+    width: 34px;
+    height: 34px;
+
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 600;
+    font-size: 14px;
+
+    border-radius: 50%;
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+/* HOVER EFFECT */
+.user-avatar:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+}
+
+/* ===== SPACING FIX (IMPORTANT) ===== */
+/* so content doesn't go behind navbar */
+body {
+    padding-top: 80px;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+
+    .nav {
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .nav a {
+        font-size: 14px;
+    }
+}
+
+/* ===== USER MENU PANEL ===== */
+#userMenu {
+    position: fixed;
+    top: 0;
+    right: -350px;
+    /* hidden by default */
+
+    width: 320px;
+    height: 100vh;
+
+    background: white;
+    box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+
+    padding: 20px;
+    transition: 0.3s ease;
+
+    z-index: 2000;
+}
+
+/* SHOW MENU */
+#userMenu.active {
+    right: 0;
+}
+
+/* ===== USER HEADER ===== */
+.user-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #16a34a;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+}
+
+/* USER NAME */
+.user-name {
+    font-weight: 600;
+}
+
+.user-role {
+    font-size: 12px;
+    color: gray;
+}
+
+/* ===== CLOSE BUTTON ===== */
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+
+    border: none;
+    background: #eee;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+/* ===== MENU LINKS ===== */
+.menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.menu-links a {
+    text-decoration: none;
+    color: #333;
+
+    padding: 10px;
+    border-radius: 8px;
+
+    transition: 0.2s;
+}
+
+.menu-links a:hover {
+    background: #f3f4f6;
+}
+
+/* ===== DIVIDER ===== */
+.menu-divider {
+    height: 1px;
+    background: #eee;
+    margin: 20px 0;
+}
+
+/* ===== LOGOUT ===== */
+.logout {
+    color: red;
+    text-decoration: none;
+    font-weight: 500;
+}

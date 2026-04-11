@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Credits Explained | CarbonX</title>
+
+    <link rel="stylesheet" href="static/CSS/blogs.css">
+    <link rel="stylesheet" href="static/CSS/home.css">
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>How CarbonX Calculates Your Carbon Footprint</h1>
+            <p>Breaking down how your daily activities translate into measurable emissions.</p>
+        </div>
+    </section>
+
+    <!-- CONTENT -->
+    <div class="container">
+
+        <!-- SECTION 1 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64">
+            <div class="text">
+                <h2>Why This Question Exists</h2>
+                <p>
+                    Carbon credits have become one of the most discussed tools in climate action—and also one of the
+                    most misunderstood. On one side, they are seen as a practical way to fund environmental projects. On
+                    the other, critics argue they allow individuals and companies to “buy their way out” of reducing
+                    emissions.
+
+                    The truth lies somewhere in between. Carbon credits are neither a perfect solution nor a meaningless
+                    one—they are a mechanism with specific strengths and limitations.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e">
+            <div class="text">
+                <h2>When carbon credits work</h2>
+                <p>
+                    At their best, carbon credits channel money into projects that would not exist otherwise. These
+                    include reforestation initiatives, renewable energy installations, and methane capture systems. Each
+                    of these projects contributes to reducing or removing greenhouse gases from the atmosphere.
+
+                    For a carbon credit to be effective, it must meet key criteria:
+
+                    Measurable — the impact can be quantified
+                    Verified — independently audited
+                    Additional — the project wouldn’t happen without funding
+
+                    When these conditions are met, carbon credits can have real, tangible environmental impact.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7">
+            <div class="text">
+                <h2>Where they fall short </h2>
+                <p>
+                    The criticism of carbon credits often comes from cases where these standards are not properly
+                    enforced. Some projects overestimate their impact, while others fail to deliver long-term results.
+                    This creates a trust issue in the market.
+
+                    Another limitation is behavioral. If offsets are used as a replacement for reducing emissions, they
+                    lose their effectiveness. Offsetting is meant to complement reduction—not replace it.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1526779259212-939e64788e3c">
+            <div class="text">
+                <h2>The blanced prespective</h2>
+                <p>
+                    The most realistic way to view carbon credits is as a transition tool. They allow individuals and
+                    organizations to take responsibility for emissions that cannot yet be eliminated, while broader
+                    systems shift toward sustainability.
+
+                    Platforms like CarbonX aim to improve this system by focusing on accessibility and
+                    transparency—making it easier for users to understand what they’re supporting and why it matters.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 5 -->
+    </div>
+
+    {% include 'footer.html' %}
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

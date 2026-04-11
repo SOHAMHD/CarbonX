@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Checkout — CarbonX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --green: #22c55e;
+            --green-dark: #16a34a;
+            --bg: #f0fdf4;
+            --card: #fff;
+            --tx: #0f2212;
+            --mu: #5a7a5e;
+            --brd: #d4eada;
+            --red: #ef4444
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--tx);
+            min-height: 100vh
+        }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid var(--brd);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10
+        }
+
+        .logo {
+            font-family: Fraunces, serif;
+            font-weight: 900;
+            color: var(--green);
+            font-size: 1.1rem;
+            text-decoration: none
+        }
+
+        .back {
+            color: var(--mu);
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: .3rem
+        }
+
+        .back:hover {
+            color: var(--tx)
+        }
+
+        .wrap {
+            max-width: 960px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            align-items: start
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--brd);
+            border-radius: 20px;
+            padding: 2rem
+        }
+
+        .card-title {
+            font-family: Fraunces, serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+
+        /* Order summary */
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: .65rem 0;
+            border-bottom: 1px solid var(--brd)
+        }
+
+        .order-item:last-of-type {
+            border: none
+        }
+
+        .oi-name {
+            font-size: .85rem;
+            font-weight: 600
+        }
+
+        .oi-qty {
+            font-size: .75rem;
+            color: var(--mu)
+        }
+
+        .oi-price {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--green-dark)
+        }
+
+        .oi-co2 {
+            font-size: .72rem;
+            color: var(--green-dark);
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: .15rem .5rem;
+            margin-top: .2rem;
+            display: inline-block
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: .8rem 0;
+            border-top: 2px solid var(--brd);
+            margin-top: .5rem
+        }
+
+        .total-label {
+            font-weight: 700;
+            font-size: .95rem
+        }
+
+        .total-val {
+            font-family: Fraunces, serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--green-dark)
+        }
+
+        .co2-badge {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: .9rem 1.2rem;
+            margin-top: 1rem;
+            text-align: center
+        }
+
+        .co2-badge-num {
+            font-family: Fraunces, serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--green-dark)
+        }
+
+        .co2-badge-sub {
+            font-size: .75rem;
+            color: var(--mu);
+            margin-top: .2rem
+        }
+
+        /* Payment form */
+        .field-group {
+            margin-bottom: 1.2rem
+        }
+
+        .field-label {
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--mu);
+            margin-bottom: .35rem;
+            letter-spacing: .04em;
+            text-transform: uppercase
+        }
+
+        .field-input {
+            width: 100%;
+            background: #f9fafb;
+            border: 1.5px solid var(--brd);
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            font-family: inherit;
+            font-size: .9rem;
+            color: var(--tx);
+            transition: border-color .2s;
+            outline: none
+        }
+
+        .field-input:focus {
+            border-color: var(--green)
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .75rem
+        }
+
+        .method-tabs {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 1.5rem
+        }
+
+        .mtab {
+            flex: 1;
+            border: 1.5px solid var(--brd);
+            border-radius: 10px;
+            padding: .65rem;
+            text-align: center;
+            cursor: pointer;
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--mu);
+            transition: all .2s;
+            background: #fff
+        }
+
+        .mtab.on {
+            border-color: var(--green);
+            color: var(--green);
+            background: #f0fdf4
+        }
+
+        .mtab-icon {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: .2rem
+        }
+
+        .pay-btn {
+            width: 100%;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: .9rem;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all .2s;
+            margin-top: .5rem;
+            letter-spacing: .02em
+        }
+
+        .pay-btn:hover {
+            background: var(--green-dark);
+            transform: translateY(-1px)
+        }
+
+        .pay-btn:disabled {
+            opacity: .5;
+            pointer-events: none
+        }
+
+        .secure-note {
+            text-align: center;
+            font-size: .72rem;
+            color: var(--mu);
+            margin-top: .75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .3rem
+        }
+
+        /* Card fields simulation */
+        .card-num-wrap {
+            position: relative
+        }
+
+        .card-num-wrap input {
+            padding-right: 60px
+        }
+
+        .card-icons {
+            position: absolute;
+            right: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: .3rem;
+            font-size: 1.1rem
+        }
+
+        /* Success overlay */
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center
+        }
+
+        .success-overlay.show {
+            display: flex
+        }
+
+        .success-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            animation: popIn .4s cubic-bezier(.34, 1.56, .64, 1) both
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(.8)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        .success-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem
+        }
+
+        .success-title {
+            font-family: Fraunces, serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--tx);
+            margin-bottom: .5rem
+        }
+
+        .success-sub {
+            font-size: .88rem;
+            color: var(--mu);
+            line-height: 1.6;
+            margin-bottom: .5rem
+        }
+
+        .success-order {
+            font-family: Fraunces, serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--green-dark);
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: .6rem 1.2rem;
+            display: inline-block;
+            margin: .5rem 0 1.2rem;
+            letter-spacing: .08em
+        }
+
+        .success-btns {
+            display: flex;
+            gap: .75rem;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .sbtn {
+            padding: .65rem 1.4rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: .84rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all .2s;
+            display: inline-block
+        }
+
+        .sbtn-p {
+            background: var(--green);
+            color: #fff;
+            border: none
+        }
+
+        .sbtn-p:hover {
+            background: var(--green-dark)
+        }
+
+        .sbtn-s {
+            background: #fff;
+            color: var(--tx);
+            border: 1.5px solid var(--brd)
+        }
+
+        .sbtn-s:hover {
+            border-color: var(--green);
+            color: var(--green)
+        }
+
+        @media(max-width:700px) {
+            .wrap {
+                grid-template-columns: 1fr
+            }
+
+            .field-row {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <a href="/" class="logo">&#127807; CarbonX</a>
+        <a href="/cart" class="back">&#8592; Back to Cart</a>
+    </header>
+
+    <div class="wrap">
+        <!-- Payment form -->
+        <div class="card">
+            <div class="card-title">&#128179; Payment Details</div>
+
+            <div class="method-tabs">
+                <div class="mtab on" id="tab-card" onclick="setMethod('card')"><span
+                        class="mtab-icon">&#128179;</span>Card</div>
+                <div class="mtab" id="tab-upi" onclick="setMethod('upi')"><span class="mtab-icon">&#128240;</span>UPI
+                </div>
+                <div class="mtab" id="tab-nb" onclick="setMethod('nb')"><span class="mtab-icon">&#127981;</span>Net
+                    Banking</div>
+            </div>
+
+            <!-- Card fields -->
+            <div id="fields-card">
+                <div class="field-group">
+                    <div class="field-label">Cardholder Name</div>
+                    <input class="field-input" id="card-name" placeholder="Name on card" type="text">
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Card Number</div>
+                    <div class="card-num-wrap">
+                        <input class="field-input" id="card-num" placeholder="1234  5678  9012  3456" type="text"
+                            maxlength="24" oninput="fmtCard(this)">
+                        <div class="card-icons">&#128179;&#128180;</div>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field-group">
+                        <div class="field-label">Expiry</div>
+                        <input class="field-input" id="card-exp" placeholder="MM / YY" maxlength="7"
+                            oninput="fmtExp(this)">
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">CVV</div>
+                        <input class="field-input" id="card-cvv" placeholder="&#9679;&#9679;&#9679;" maxlength="4"
+                            type="password">
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPI fields -->
+            <div id="fields-upi" style="display:none">
+                <div class="field-group">
+                    <div class="field-label">UPI ID</div>
+                    <input class="field-input" id="upi-id" placeholder="yourname@upi">
+                </div>
+            </div>
+
+            <!-- Net banking -->
+            <div id="fields-nb" style="display:none">
+                <div class="field-group">
+                    <div class="field-label">Select Bank</div>
+                    <select class="field-input" id="nb-bank">
+                        <option>State Bank of India</option>
+                        <option>HDFC Bank</option>
+                        <option>ICICI Bank</option>
+                        <option>Axis Bank</option>
+                        <option>Kotak Mahindra Bank</option>
+                        <option>Punjab National Bank</option>
+                        <option>Bank of Baroda</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="pay-btn" id="pay-btn" onclick="processPayment()">
+                Pay ${{ total_usd }} &amp; Offset {{ co2_total }}t CO&#8322;
+            </button>
+            <div class="secure-note">&#128274; Secured by 256-bit SSL &nbsp;|&nbsp; PCI DSS Compliant</div>
+        </div>
+
+        <!-- Order summary -->
+        <div>
+            <div class="card">
+                <div class="card-title">&#128233; Order Summary</div>
+                {% for item in cart_items %}
+                <div class="order-item">
+                    <div>
+                        <div class="oi-name">{{ item.product_name }}</div>
+                        <div class="oi-qty">Qty: {{ item.quantity }}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <div class="oi-price">${{ "%.2f"|format(item.price * item.quantity) }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="total-row">
+                    <div class="total-label">Total</div>
+                    <div class="total-val">${{ total_usd }}</div>
+                </div>
+                <div class="co2-badge">
+                    <div class="co2-badge-num">{{ co2_total }}t CO&#8322;</div>
+                    <div class="co2-badge-sub">Total carbon offset from this purchase</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success overlay -->
+    <div class="success-overlay" id="success-overlay">
+        <div class="success-box">
+            <div class="success-icon">&#127807;</div>
+            <div class="success-title">Payment Successful!</div>
+            <div class="success-sub">Your carbon credits are confirmed. A confirmation email has been sent to your
+                inbox.</div>
+            <div class="success-order" id="success-order-num">CX00000000</div>
+            <div class="success-sub" style="font-size:.8rem" id="success-co2-msg"></div>
+            <div class="success-btns" style="margin-top:1.2rem">
+                <a href="/profile" class="sbtn sbtn-p">View My Profile</a>
+                <a href="/store" class="sbtn sbtn-s">Browse More</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let payMethod = 'card';
+        function setMethod(m) {
+            payMethod = m;
+            ['card', 'upi', 'nb'].forEach(x => {
+                document.getElementById('tab-' + x).classList.toggle('on', x === m);
+                document.getElementById('fields-' + x).style.display = x === m ? 'block' : 'none';
+            });
+        }
+        function fmtCard(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 16);
+            el.value = v.match(/.{1,4}/g)?.join('  ') || v;
+        }
+        function fmtExp(el) {
+            let v = el.value.replace(/\D/g, '');
+            if (v.length >= 2) v = v.substring(0, 2) + ' / ' + v.substring(2, 4);
+            el.value = v;
+        }
+
+        function validate() {
+            if (payMethod === 'card') {
+                const name = document.getElementById('card-name').value.trim();
+                const num = document.getElementById('card-num').value.replace(/\s/g, '');
+                const exp = document.getElementById('card-exp').value.trim();
+                const cvv = document.getElementById('card-cvv').value.trim();
+                if (!name) { alert('Please enter the cardholder name.'); return false; }
+                if (num.length < 14) { alert('Please enter a valid 16-digit card number.'); return false; }
+                if (exp.length < 4) { alert('Please enter a valid expiry date.'); return false; }
+                if (cvv.length < 3) { alert('Please enter a valid CVV.'); return false; }
+            } else if (payMethod === 'upi') {
+                const upi = document.getElementById('upi-id').value.trim();
+                if (!upi.includes('@')) { alert('Please enter a valid UPI ID (e.g. name@upi).'); return false; }
+            }
+            return true;
+        }
+
+        async function processPayment() {
+            if (!validate()) return;
+
+            const btn = document.getElementById('pay-btn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            // Simulate processing delay
+            await new Promise(r => setTimeout(r, 1800));
+
+            try {
+                // Call the backend to create the order and record the purchase
+                const res = await fetch('/process-payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ method: payMethod })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('success-order-num').textContent = data.order_number;
+                    document.getElementById('success-co2-msg').textContent =
+                        '🌿 ' + data.co2_offset + 't CO₂ offset has been recorded on your dashboard.';
+                    document.getElementById('success-overlay').classList.add('show');
+                } else {
+                    alert(data.error || 'Payment failed. Please try again.');
+                    btn.disabled = false;
+                    btn.textContent = 'Pay ${{ total_usd }} & Offset {{ co2_total }}t CO₂';
+                }
+            } catch (e) {
+                alert('Network error. Please try again.');
+                btn.disabled = false;
+                btn.textContent = 'Pay ${{ total_usd }} & Offset {{ co2_total }}t CO₂';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carbon Calculator — CarbonX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="static/CSS/home.css">
+    <link rel="stylesheet" href="static/CSS/calc.css">
+
+</head>
+
+<body>
+
+    <header class="header">
+
+        <div class="logo">🌱 CarbonX</div>
+
+
+        <nav class="nav">
+            <div class="header-right">
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="btn-personal" onclick="switchMode('personal')">Personal</button>
+                    <button class="mode-btn" id="btn-factory" onclick="switchMode('factory')">Industry</button>
+                </div>
+            </div>
+
+            <a href="/">Home</a>
+            <a href="/store">Projects</a>
+            <a href="/about">About</a>
+            <a href="/cart" class="cart-link">
+
+                Cart
+
+                {% if cart_count > 0 %}
+                <span class="cart-badge">{{ cart_count }}</span>
+                {% endif %}
+
+            </a>
+            {% if current_user.is_authenticated %}
+
+            <img src="{{ url_for('static', filename='images/person-circle-outline.svg') }}" class="user-icon"
+                onclick="openMenu()">
+
+            {% else %}
+
+            <a href="{{ url_for('login', next=request.path) }}">Login</a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+
+    {% if current_user.is_authenticated %}
+
+    <div id="userMenu" class="side-menu">
+
+        <div class="menu-header">
+
+            <div class="menu-profile">
+
+                <div class="avatar">
+                    {{ current_user.username[0]|upper }}
+                </div>
+
+                <div class="profile-text">
+                    <span class="username">
+                        {{ current_user.username }}
+                    </span>
+
+                    <small>Carbon Investor</small>
+                </div>
+
+            </div>
+
+            <button class="close-btn" onclick="closeMenu()">✕</button>
+
+        </div>
+
+
+
+        <div class="menu-links">
+
+            <a href="/profile">My Profile</a>
+            <a href="#">Orders</a>
+            <a href="/cart">My Cart</a>
+            <a href="#">Settings</a>
+
+
+            <hr>
+
+            <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- LEFT: FORM -->
+        <aside>
+            <!-- PERSONAL FORM -->
+            <div id="form-personal" class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Personal Footprint</span>
+                    <span class="panel-badge">Annual · tCO₂e</span>
+                </div>
+                <div class="form-body">
+
+                    <div class="form-section">
+                        <div class="section-label">Energy</div>
+                        <div class="field">
+                            <label>Monthly electricity <span>kWh / month</span></label>
+                            <input type="number" id="p-electricity" placeholder="e.g. 250" min="0" />
+                        </div>
+                        <div class="field">
+                            <label>Monthly fuel (petrol/diesel) <span>litres / month</span></label>
+                            <input type="number" id="p-fuel" placeholder="e.g. 40" min="0" />
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-label">Transport</div>
+                        <div class="field">
+                            <label>Weekly road travel <span>km / week</span></label>
+                            <input type="number" id="p-distance" placeholder="e.g. 100" min="0" />
+                        </div>
+                        <div class="field">
+                            <label>Return flights per year <span>flights / year</span></label>
+                            <input type="number" id="p-flights" placeholder="e.g. 2" min="0" />
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-label">Lifestyle</div>
+                        <div class="field">
+                            <label>Diet type <span>emission factor varies</span></label>
+                            <select id="p-diet">
+                                <option value="meat_heavy">Meat-heavy (daily red meat)</option>
+                                <option value="average" selected>Average omnivore</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="vegan">Vegan</option>
+                            </select>
+                        </div>
+                        <div class="slider-field">
+                            <label>Monthly spend on goods/shopping <span class="val"
+                                    id="shopping-display">₹5,000</span></label>
+                            <input type="range" id="p-shopping" min="0" max="100000" step="1000" value="5000"
+                                oninput="document.getElementById('shopping-display').textContent='₹'+parseInt(this.value).toLocaleString('en-IN')" />
+                        </div>
+                    </div>
+
+                    <button class="calc-btn" id="btn-calc-personal" onclick="calculate('personal')">
+                        Calculate Footprint →
+                    </button>
+                </div>
+            </div>
+
+            <!-- FACTORY FORM -->
+            <div id="form-factory" class="panel" style="display:none">
+                <div class="panel-header">
+                    <span class="panel-title">Industrial Footprint</span>
+                    <span class="panel-badge">GHG Protocol · Scope 1+2+3</span>
+                </div>
+                <div class="form-body">
+
+                    <div class="form-section">
+                        <div class="section-label" style="color:#ef4444">Scope 1 — Direct</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Natural gas <span>m³/yr</span></label>
+                                <input type="number" id="f-gas" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Coal <span>tonnes/yr</span></label>
+                                <input type="number" id="f-coal" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>On-site diesel <span>litres/yr</span></label>
+                                <input type="number" id="f-diesel" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Process emissions <span>tCO₂e direct</span></label>
+                                <input type="number" id="f-process" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Refrigerant leaks <span>kg HFC-134a</span></label>
+                            <input type="number" id="f-refrig" placeholder="0" min="0" />
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-label" style="color:#f59e0b">Scope 2 — Electricity</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Grid electricity <span>kWh/month</span></label>
+                                <input type="number" id="f-elec" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Purchased heat/steam <span>kWh/yr</span></label>
+                                <input type="number" id="f-heat" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-label" style="color:#3b82f6">Scope 3 — Value Chain</div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Employees <span>headcount</span></label>
+                                <input type="number" id="f-emp" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Avg commute <span>km/day/person</span></label>
+                                <input type="number" id="f-commute" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Road freight <span>tonne-km/yr</span></label>
+                                <input type="number" id="f-road" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Sea freight <span>tonne-km/yr</span></label>
+                                <input type="number" id="f-sea" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Air freight <span>tonne-km/yr</span></label>
+                                <input type="number" id="f-air" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Business travel <span>km flown/yr</span></label>
+                                <input type="number" id="f-biz-air" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Waste to landfill <span>kg/yr</span></label>
+                                <input type="number" id="f-waste-lf" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Waste recycled <span>kg/yr</span></label>
+                                <input type="number" id="f-waste-rc" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Water consumed <span>m³/yr</span></label>
+                                <input type="number" id="f-water" placeholder="0" min="0" />
+                            </div>
+                            <div class="field">
+                                <label>Annual revenue <span>₹ crore</span></label>
+                                <input type="number" id="f-revenue" placeholder="0" min="0" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Industry sector <span>for benchmarking</span></label>
+                            <select id="f-sector">
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="chemicals">Chemicals</option>
+                                <option value="cement">Cement</option>
+                                <option value="steel">Steel</option>
+                                <option value="food_processing">Food Processing</option>
+                                <option value="textile">Textile</option>
+                                <option value="it">IT / Technology</option>
+                                <option value="retail">Retail</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="calc-btn" id="btn-calc-factory" onclick="calculate('factory')">
+                        Calculate Footprint →
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: DASHBOARD -->
+        <section class="dashboard" id="dashboard">
+
+            <!-- ── EMPTY STATE ── -->
+            <div id="empty-state" class="empty-card">
+                <div class="empty-orb"></div>
+                <div class="empty-inner">
+                    <div class="empty-icon-wrap">
+                        <span id="fc-icon-wrap" style="font-size:1.6rem;transition:transform .3s">🌍</span>
+                    </div>
+                    <div class="empty-eyebrow">DID YOU KNOW?</div>
+                    <p id="fc-text" class="empty-fact"></p>
+                    <p id="fc-source" class="empty-source"></p>
+                    <div class="fc-footer">
+                        <div class="fc-dots" id="fc-dots"></div>
+                        <div class="fc-nav">
+                            <button class="fc-btn" onclick="fcPrev()">‹</button>
+                            <button class="fc-btn" onclick="fcNext()">›</button>
+                        </div>
+                    </div>
+                    <div class="fc-bar-track">
+                        <div id="fc-bar" class="fc-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── RESULTS ── -->
+            <div id="results-section" style="display:none">
+
+                <!-- Top action bar -->
+                <div class="dash-topbar">
+                    <div class="dash-topbar-left">
+                        <span class="dash-tag">Your Carbon Report</span>
+                        <span class="dash-recalc" onclick="resetDash()">↺ Recalculate</span>
+                    </div>
+                    <button class="dash-dl-btn" onclick="downloadReport()">⬇ Download Report</button>
+                </div>
+
+                <!-- ── ROW 1: 4 KPI cards in a tight 2×2 ── -->
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-total animate-in">
+                        <div class="kpi-label">Annual Footprint</div>
+                        <div class="kpi-big" id="kpi-total-val">—</div>
+                        <div class="kpi-unit">tCO₂e / year</div>
+                        <div class="kpi-sub" id="kpi-total-sub"></div>
+                    </div>
+                    <div class="kpi-card animate-in delay-1">
+                        <div class="kpi-label">Monthly Average</div>
+                        <div class="kpi-big" id="kpi-monthly-val">—</div>
+                        <div class="kpi-unit">tCO₂e / month</div>
+                        <div class="kpi-sub" id="kpi-monthly-sub"></div>
+                    </div>
+                    <div class="kpi-card animate-in delay-2">
+                        <div class="kpi-label">vs Global Avg (4.7t)</div>
+                        <div class="kpi-big" id="kpi-avg-val">—</div>
+                        <div class="kpi-unit">% difference</div>
+                        <div class="kpi-sub" id="kpi-avg-sub"></div>
+                    </div>
+                    <div class="kpi-card kpi-offset animate-in delay-3">
+                        <div class="kpi-label">🌿 Credits Purchased</div>
+                        <div class="kpi-big" id="kpi-offset-val">—</div>
+                        <div class="kpi-unit">tonnes offset</div>
+                        <div class="kpi-sub" id="kpi-offset-sub">from your purchases</div>
+                    </div>
+                </div>
+
+                <!-- ── ROW 2: Carbon Offset Hero Card ── -->
+                <div class="offset-hero animate-in">
+                    <div class="offset-hero-left">
+                        <div class="offset-hero-title">🌿 Your Carbon Offset Progress</div>
+                        <div class="offset-hero-sub">Based on carbon credits you've purchased</div>
+                        <div class="offset-track-wrap">
+                            <div class="offset-track">
+                                <div class="offset-fill" id="offset-fill" style="width:0%"></div>
+                            </div>
+                            <div class="offset-labels">
+                                <span id="offset-lbl-done">0t offset</span>
+                                <span id="offset-lbl-pct" class="offset-pct-lbl">0% neutralised</span>
+                                <span id="offset-lbl-left">—t remaining</span>
+                            </div>
+                        </div>
+                        <a href="/store" class="offset-cta">Browse Carbon Credits →</a>
+                    </div>
+                    <div class="offset-hero-right">
+                        <canvas id="impact-chart" style="max-height:160px;max-width:220px"></canvas>
+                    </div>
+                </div>
+
+                <!-- ── ROW 3: Donut + Forecast side by side ── -->
+                <div class="charts-row">
+                    <div class="panel animate-in">
+                        <div class="panel-header">
+                            <span class="panel-title">Emission Sources</span>
+                            <span class="panel-badge">by category</span>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="donut-chart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="panel animate-in delay-1">
+                        <div class="panel-header">
+                            <span class="panel-title">5-Year Forecast</span>
+                            <span class="panel-badge">BAU vs target</span>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="line-chart" class="chart-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── ROW 4: Source bars ── -->
+                <div class="panel animate-in">
+                    <div class="panel-header">
+                        <span class="panel-title">Breakdown by Source</span>
+                    </div>
+                    <div class="breakdown-list" id="breakdown-list"></div>
+                </div>
+
+                <!-- ── SCOPE CARDS (factory only) ── -->
+                <div class="scope-grid" id="scope-section" style="display:none">
+                    <div class="scope-card animate-in">
+                        <div class="scope-tag s1">Scope 1 — Direct</div>
+                        <div class="scope-total" id="s1-total" style="color:#f87171">—</div>
+                        <div class="scope-name">tCO₂e / year</div>
+                        <div class="scope-detail-list" id="s1-detail"></div>
+                    </div>
+                    <div class="scope-card animate-in delay-1">
+                        <div class="scope-tag s2">Scope 2 — Electricity</div>
+                        <div class="scope-total" id="s2-total" style="color:#fbbf24">—</div>
+                        <div class="scope-name">tCO₂e / year</div>
+                        <div class="scope-detail-list" id="s2-detail"></div>
+                    </div>
+                    <div class="scope-card animate-in delay-2">
+                        <div class="scope-tag s3">Scope 3 — Value Chain</div>
+                        <div class="scope-total" id="s3-total" style="color:#60a5fa">—</div>
+                        <div class="scope-name">tCO₂e / year</div>
+                        <div class="scope-detail-list" id="s3-detail"></div>
+                    </div>
+                </div>
+
+                <!-- ── INTENSITY + NET ZERO (factory) ── -->
+                <div class="intensity-row" id="intensity-section" style="display:none">
+                    <div class="panel animate-in">
+                        <div class="panel-header"><span class="panel-title">Emission Intensity</span></div>
+                        <div class="gauge-wrap">
+                            <div class="gauge-label">tCO₂e per Employee</div>
+                            <canvas id="gauge-chart" style="max-height:120px"></canvas>
+                            <div style="margin-top:0.75rem">
+                                <div
+                                    style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:0.3rem">
+                                    <span>Your intensity</span><span id="intensity-val"
+                                        style="color:var(--text)">—</span>
+                                </div>
+                                <div
+                                    style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);display:flex;justify-content:space-between">
+                                    <span>Sector benchmark</span><span id="benchmark-val"
+                                        style="color:var(--amber)">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel animate-in delay-1">
+                        <div class="panel-header"><span class="panel-title">Net Zero 2050 Target</span></div>
+                        <div class="netzero-panel">
+                            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+                                To align with <strong style="color:var(--text)">IPCC 1.5°C pathway</strong>, you need a
+                                <strong style="color:var(--green)" id="nz-pct">7.6%</strong> annual reduction.
+                            </div>
+                            <div class="netzero-row">
+                                <div class="netzero-track">
+                                    <div style="font-size:0.72rem;color:var(--muted)">Annual reduction required</div>
+                                    <div class="netzero-track-bar">
+                                        <div class="netzero-fill" id="nz-bar" style="width:0%"></div>
+                                    </div>
+                                </div>
+                                <div class="netzero-num">
+                                    <div class="netzero-big" id="nz-tonnes">—</div>
+                                    <div class="netzero-sub">tCO₂e/yr</div>
+                                </div>
+                            </div>
+                            <div style="margin-top:1rem;font-family:var(--mono);font-size:0.65rem;color:var(--muted)">
+                                Revenue intensity: <span id="rev-intensity" style="color:var(--text)">—</span> tCO₂e /
+                                ₹Cr
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── RECOMMENDATIONS ── -->
+                <div class="panel animate-in">
+                    <div class="panel-header">
+                        <span class="panel-title">Reduction Recommendations</span>
+                    </div>
+                    <div class="reco-panel">
+                        <div class="reco-grid" id="reco-grid"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let currentMode = 'personal';
+        let donutChart = null, lineChart = null, gaugeChart = null, impactChart = null;
+        let lastResult = null;
+
+        // ── MODE SWITCH ────────────────────────────────────────
+        function switchMode(mode) {
+            currentMode = mode;
+            document.getElementById('form-personal').style.display = mode === 'personal' ? 'block' : 'none';
+            document.getElementById('form-factory').style.display = mode === 'factory' ? 'block' : 'none';
+            document.getElementById('btn-personal').classList.toggle('active', mode === 'personal');
+            document.getElementById('btn-factory').classList.toggle('active', mode === 'factory');
+            document.getElementById('empty-state').style.display = 'flex';
+            document.getElementById('results-section').style.display = 'none';
+        }
+
+        function resetDash() {
+            document.getElementById('empty-state').style.display = 'flex';
+            document.getElementById('results-section').style.display = 'none';
+        }
+
+        // ── CALCULATE — fetches BOTH calc result AND purchase offsets ──
+        async function calculate(mode) {
+            const btn = document.getElementById(`btn-calc-${mode}`);
+            btn.classList.add('loading');
+            btn.textContent = 'Calculating...';
+
+            // Field names MUST match what calculator_routes.py _personal() and _factory() read
+            let payload = { mode };
+            if (mode === 'personal') {
+                const dietMap = { meat_heavy: 'heavy_meat', average: 'medium_meat', vegetarian: 'vegetarian', vegan: 'vegan' };
+                payload = {
+                    mode,
+                    electricity_kwh: val('p-electricity'),          // kWh/month  → backend multiplies ×12
+                    heating_m3: 0,
+                    car_km_week: val('p-distance'),              // km/week    → backend multiplies ×52
+                    car_type: 'petrol_medium',
+                    motorbike_km_week: 0,
+                    bus_km_week: 0,
+                    metro_km_week: 0,
+                    train_km_week: 0,
+                    flights_short_return: val('p-flights'),            // return trips/year
+                    flights_long_return: 0,
+                    diet_type: dietMap[document.getElementById('p-diet').value] || 'medium_meat',
+                    dairy: 'medium',
+                    food_waste_pct: 18,
+                    new_clothes_year: 20,
+                    second_hand_pct: 0,
+                    electronics_year: 1,
+                    services_monthly_inr: val('p-shopping'),           // ₹/month, raw INR
+                    recycle_pct: 50,
+                    internet_hrs_day: 5,
+                    streaming_hrs_day: 2,
+                    renewable_pct: 0,
+                };
+            } else {
+                payload = {
+                    mode,
+                    natural_gas: val('f-gas'), coal: val('f-coal'),
+                    diesel: val('f-diesel'), process_emissions: val('f-process'),
+                    refrigerants: val('f-refrig'), grid_electricity: val('f-elec'),
+                    purchased_heat: val('f-heat'), employees: val('f-emp'),
+                    avg_commute_km: val('f-commute'), freight_road_tkm: val('f-road'),
+                    freight_sea_tkm: val('f-sea'), freight_air_tkm: val('f-air'),
+                    air_travel_km: val('f-biz-air'), rail_travel_km: 0,
+                    waste_landfill_kg: val('f-waste-lf'), waste_recycled_kg: val('f-waste-rc'),
+                    annual_revenue_mn: val('f-revenue'),
+                    sector: document.getElementById('f-sector').value,
+                };
+            }
+
+            let calcData, offsetData = { total_offset: 0, pct_offset: 0, still_needed: 0, net_co2: 0 };
+
+            try {
+                // Step 1: Run the calculation (saves emission to DB)
+                const calcRes = await fetch('/api/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                calcData = await calcRes.json();
+
+                // Step 2: /api/calculate already returns offset_summary from Purchase records.
+                // Use it directly — it is always up-to-date from the DB.
+                if (calcData.offset_summary) {
+                    offsetData = calcData.offset_summary;
+                }
+
+            } catch (err) {
+                // Full offline fallback — no DB access, so offsets stay 0
+                calcData = mode === 'personal' ? localPersonalCalc(payload) : localFactoryCalc(payload);
+            }
+
+            // Attach offset summary before rendering
+            calcData.offset_summary = offsetData;
+            lastResult = calcData;
+            renderDashboard(calcData, mode);
+
+            btn.classList.remove('loading');
+            btn.textContent = 'Calculate Footprint →';
+        }
+
+        function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+        // ── LOCAL CALC FALLBACKS ──────────────────────────────
+        function localPersonalCalc(d) {
+            const electricity = d.electricity * 0.82 / 1000;
+            const fuel = d.fuel * 2.31 / 1000;
+            const transport = d.distance * 0.21 / 1000;
+            const flights = d.flights * 2200 * 0.255 / 1000;
+            const dietFactors = { meat_heavy: 3.3, average: 2.1, vegetarian: 1.5, vegan: 1.1 };
+            const diet = dietFactors[d.diet] || 2.1;
+            const shopping = d.shopping * 0.5 / 1000;
+            const total = electricity + fuel + transport + flights + diet + shopping;
+            return {
+                total: r(total), mode: 'personal',
+                breakdown: { Electricity: r(electricity), Fuel: r(fuel), Transport: r(transport), Flights: r(flights), Diet: r(diet), Shopping: r(shopping) },
+                prediction: { monthly: r(total / 12), next_year: r(total * 1.025), five_year: r(total * (1.025 ** 5)) },
+                global_avg: 4.7, india_avg: 1.9
+            };
+        }
+
+        function localFactoryCalc(d) {
+            const s1 = r(d.natural_gas * 2.204 / 1000 + d.coal * 2421 / 1000 + d.diesel * 2.68 / 1000 + d.process_emissions + d.refrigerants * 1430 / 1000);
+            const s2 = r(d.grid_electricity * 12 * 0.82 / 1000 + d.purchased_heat * 0.18 / 1000);
+            const s3 = r(d.air_travel_km * 0.255 / 1000 + d.employees * d.avg_commute_km * 230 * 0.17 / 1000 + d.freight_road_tkm * 0.096 / 1000 + d.freight_sea_tkm * 0.011 / 1000 + d.freight_air_tkm * 0.602 / 1000 + d.waste_landfill_kg * 0.44 / 1000 + d.waste_recycled_kg * 0.021 / 1000 + d.water_m3 * 0.344 / 1000);
+            const total = r(s1 + s2 + s3);
+            const emp = Math.max(d.employees, 1), rev = Math.max(d.annual_revenue_mn, 1);
+            const bench = { manufacturing: 45, chemicals: 280, cement: 950, steel: 700, food_processing: 28, textile: 18, it: 4, retail: 8 };
+            return {
+                total, mode: 'factory',
+                breakdown: { 'Scope 1 (Direct)': s1, 'Scope 2 (Electricity)': s2, 'Scope 3 (Value Chain)': s3 },
+                scope_detail: {
+                    scope1: { 'Natural Gas': r(d.natural_gas * 2.204 / 1000), Coal: r(d.coal * 2421 / 1000), Diesel: r(d.diesel * 2.68 / 1000), 'Process Emissions': r(d.process_emissions), Refrigerants: r(d.refrigerants * 1430 / 1000) },
+                    scope2: { 'Grid Electricity': r(d.grid_electricity * 12 * 0.82 / 1000), 'Purchased Heat': r(d.purchased_heat * 0.18 / 1000) },
+                    scope3: { 'Business Travel': r(d.air_travel_km * 0.255 / 1000), 'Employee Commute': r(d.employees * d.avg_commute_km * 230 * 0.17 / 1000), 'Road Freight': r(d.freight_road_tkm * 0.096 / 1000), 'Sea Freight': r(d.freight_sea_tkm * 0.011 / 1000), 'Air Freight': r(d.freight_air_tkm * 0.602 / 1000), 'Waste (Landfill)': r(d.waste_landfill_kg * 0.44 / 1000), 'Waste (Recycled)': r(d.waste_recycled_kg * 0.021 / 1000), Water: r(d.water_m3 * 0.344 / 1000) }
+                },
+                intensity: { per_employee: r(total / emp), per_million_revenue: r(total / rev), sector_benchmark_per_employee: bench[d.sector] || 45 },
+                prediction: { monthly: r(total / 12), next_year: r(total * 1.03), five_year: r(total * (1.03 ** 5)) },
+                reduction_target: { net_zero_2050_annual_reduction_pct: 7.6, required_annual_reduction_tonnes: r(total * 0.076) }
+            };
+        }
+
+        function r(v) { return Math.round(v * 1000) / 1000; }
+
+        // ── RENDER DASHBOARD ──────────────────────────────────
+        function renderDashboard(data, mode) {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('results-section').style.display = 'block';
+
+            const total = parseFloat(data.total) || 0;
+            const isFactory = mode === 'factory';
+            const os = data.offset_summary || {};
+            const offsetDone = parseFloat(os.total_offset) || 0;
+            const pct = parseFloat(os.pct_offset) || 0;
+            const netLeft = Math.max(0, total - offsetDone);
+
+            // ── KPI 1: Total ──
+            document.getElementById('kpi-total-val').textContent = num(total);
+            document.getElementById('kpi-total-sub').textContent = total > 4.7 ? '↑ above global avg' : '↓ below global avg';
+
+            // ── KPI 2: Monthly ──
+            const monthly = isFactory ? r(total / 12) : (data.prediction?.monthly || r(total / 12));
+            document.getElementById('kpi-monthly-val').textContent = num(monthly);
+            document.getElementById('kpi-monthly-sub').textContent = '';
+
+            // ── KPI 3: vs avg ──
+            const pctAbove = total > 0 ? (((total - 4.7) / 4.7) * 100).toFixed(0) : 0;
+            document.getElementById('kpi-avg-val').textContent = Math.abs(pctAbove);
+            const avgSub = document.getElementById('kpi-avg-sub');
+            avgSub.innerHTML = `<span class="kpi-badge ${total > 4.7 ? 'kpi-badge-red' : 'kpi-badge-green'}">${total > 4.7 ? 'above' : 'below'} global avg</span>`;
+
+            // ── KPI 4: Offset (live from DB) ──
+            document.getElementById('kpi-offset-val').textContent = offsetDone > 0 ? num(offsetDone) : '0';
+            document.getElementById('kpi-offset-sub').textContent = offsetDone > 0 ? `${pct}% of your footprint neutralised` : 'No credits yet — buy from store';
+
+            // ── Offset Hero ──
+            document.getElementById('offset-lbl-done').textContent = offsetDone.toFixed(2) + 't offset';
+            document.getElementById('offset-lbl-pct').textContent = pct + '% neutralised';
+            document.getElementById('offset-lbl-left').textContent = netLeft.toFixed(2) + 't remaining';
+            setTimeout(() => {
+                document.getElementById('offset-fill').style.width = Math.min(pct, 100) + '%';
+            }, 200);
+
+            // ── Impact bar chart (footprint vs offset vs remaining) ──
+            if (impactChart) impactChart.destroy();
+            impactChart = new Chart(document.getElementById('impact-chart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Footprint', 'Offset', 'Remaining'],
+                    datasets: [{
+                        data: [total, offsetDone, netLeft],
+                        backgroundColor: ['rgba(248,113,113,0.85)', 'rgba(34,197,94,0.85)', 'rgba(251,191,36,0.85)'],
+                        borderRadius: 6, borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#6b7c6e', font: { family: 'DM Mono', size: 10 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#6b7c6e', font: { family: 'DM Mono', size: 10 } }, beginAtZero: true }
+                    }
+                }
+            });
+
+            // ── Scope cards (factory) ──
+            document.getElementById('scope-section').style.display = isFactory ? 'grid' : 'none';
+            document.getElementById('intensity-section').style.display = isFactory ? 'grid' : 'none';
+            if (isFactory && data.scope_detail) {
+                document.getElementById('s1-total').textContent = num(data.breakdown['Scope 1 (Direct)']);
+                document.getElementById('s2-total').textContent = num(data.breakdown['Scope 2 (Electricity)']);
+                document.getElementById('s3-total').textContent = num(data.breakdown['Scope 3 (Value Chain)']);
+                renderScopeDetail('s1-detail', data.scope_detail.scope1);
+                renderScopeDetail('s2-detail', data.scope_detail.scope2);
+                renderScopeDetail('s3-detail', data.scope_detail.scope3);
+                document.getElementById('intensity-val').textContent = data.intensity.per_employee + ' tCO₂e';
+                document.getElementById('benchmark-val').textContent = data.intensity.sector_benchmark_per_employee + ' tCO₂e';
+                document.getElementById('rev-intensity').textContent = data.intensity.per_million_revenue;
+                document.getElementById('nz-tonnes').textContent = num(data.reduction_target.required_annual_reduction_tonnes);
+                const barW = Math.min((data.reduction_target.required_annual_reduction_tonnes / total) * 500, 100);
+                setTimeout(() => { document.getElementById('nz-bar').style.width = barW + '%'; }, 300);
+                renderGauge(data.intensity.per_employee, data.intensity.sector_benchmark_per_employee);
+            }
+
+            renderBars(data.breakdown, total);
+            renderDonut(data.breakdown);
+            renderLine(total, data.prediction, isFactory);
+            renderRecos(data, mode);
+        }
+
+        function renderScopeDetail(id, obj) {
+            document.getElementById(id).innerHTML = Object.entries(obj).filter(([, v]) => v > 0)
+                .map(([k, v]) => `<div class="scope-detail-item">${k}<span>${num(v)} t</span></div>`).join('');
+        }
+
+        function renderBars(breakdown, total) {
+            const colors = ['#34d399', '#60a5fa', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#22d3ee', '#a3e635'];
+            const entries = Object.entries(breakdown).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+            document.getElementById('breakdown-list').innerHTML = entries.map(([k, v], i) => {
+                const pct = total > 0 ? (v / total * 100).toFixed(1) : 0;
+                return `<div class="breakdown-item">
+                    <div class="b-label">${k}</div>
+                    <div class="b-bar-wrap"><div class="b-bar" style="width:0%;background:${colors[i % colors.length]}" data-w="${pct}"></div></div>
+                    <div class="b-val">${num(v)} t<span style="color:var(--muted);font-size:.65rem"> (${pct}%)</span></div>
+                </div>`;
+            }).join('');
+            setTimeout(() => { document.querySelectorAll('.b-bar').forEach(b => b.style.width = b.dataset.w + '%'); }, 80);
+        }
+
+        function renderDonut(breakdown) {
+            const colors = ['#34d399', '#60a5fa', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#22d3ee', '#a3e635'];
+            const entries = Object.entries(breakdown).filter(([, v]) => v > 0);
+            if (donutChart) donutChart.destroy();
+            donutChart = new Chart(document.getElementById('donut-chart').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels: entries.map(([k]) => k), datasets: [{ data: entries.map(([, v]) => v), backgroundColor: colors, borderWidth: 2, borderColor: '#0f1612' }] },
+                options: { cutout: '68%', plugins: { legend: { position: 'bottom', labels: { color: '#6b7c6e', font: { family: 'DM Mono', size: 10 }, boxWidth: 10, padding: 8 } } } }
+            });
+        }
+
+        function renderLine(total, prediction, isFactory) {
+            if (lineChart) lineChart.destroy();
+            const years = ['Now', 'Yr 1', 'Yr 2', 'Yr 3', 'Yr 4', 'Yr 5'];
+            const rate = isFactory ? 1.03 : 1.025;
+            const bau = years.map((_, i) => r(total * Math.pow(rate, i)));
+            const target = years.map((_, i) => r(total * Math.pow(0.924, i)));
+            lineChart = new Chart(document.getElementById('line-chart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: years, datasets: [
+                        { label: 'BAU (no action)', data: bau, borderColor: '#f87171', backgroundColor: 'rgba(248,113,113,.1)', tension: 0.4, fill: true, borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#f87171' },
+                        { label: 'Net Zero Path', data: target, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.08)', tension: 0.4, fill: true, borderWidth: 2, borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: '#34d399' }
+                    ]
+                },
+                options: {
+                    plugins: { legend: { labels: { color: '#6b7c6e', font: { family: 'DM Mono', size: 10 }, boxWidth: 10 } } },
+                    scales: {
+                        x: { grid: { color: '#1a2a1c' }, ticks: { color: '#6b7c6e', font: { family: 'DM Mono', size: 9 } } },
+                        y: { grid: { color: '#1a2a1c' }, ticks: { color: '#6b7c6e', font: { family: 'DM Mono', size: 9 } } }
+                    }
+                }
+            });
+        }
+
+        function renderGauge(val, benchmark) {
+            if (gaugeChart) gaugeChart.destroy();
+            const pct = Math.min(val / (benchmark * 2), 1);
+            gaugeChart = new Chart(document.getElementById('gauge-chart').getContext('2d'), {
+                type: 'doughnut',
+                data: { datasets: [{ data: [pct, 1 - pct], backgroundColor: [val > benchmark ? '#f87171' : '#34d399', '#1e2d22'], borderWidth: 0 }] },
+                options: { circumference: 180, rotation: -90, cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+            });
+        }
+
+        function renderRecos(data, mode) {
+            const recos = [];
+            if (mode === 'personal') {
+                const bd = data.breakdown;
+                if (bd['Flights'] > 0.5) recos.push({ icon: '✈️', title: 'Reduce Air Travel', text: 'Flights are highly carbon-intensive. Consider trains for trips under 700 km.' });
+                if (bd['Electricity'] > 0.5) recos.push({ icon: '⚡', title: 'Switch to Renewables', text: 'Consider rooftop solar or green electricity tariffs to cut Scope 2 emissions.' });
+                if (bd['Diet'] >= 2.1) recos.push({ icon: '🥗', title: 'Shift Your Diet', text: 'Reducing red meat 3 days/week saves 0.5–1 tCO₂e annually.' });
+                if (bd['Transport'] > 0.3) recos.push({ icon: '🚲', title: 'Active Commuting', text: 'Cycling or public transit for short trips eliminates transport emissions.' });
+                if (bd['Fuel'] > 0.3) recos.push({ icon: '🔋', title: 'Consider an EV', text: 'Switching to electric cuts fuel emissions to near zero.' });
+                recos.push({ icon: '♻️', title: 'Buy Less, Buy Better', text: 'Buying second-hand or repairing items reduces goods emissions significantly.' });
+            } else {
+                if (data.breakdown['Scope 2 (Electricity)'] > 10) recos.push({ icon: '☀️', title: 'On-site Renewables', text: 'Install solar or sign a PPA to reduce Scope 2 to near zero.' });
+                if (data.scope_detail?.scope1?.Coal > 0) recos.push({ icon: '⚙️', title: 'Coal-to-Gas Switch', text: 'Natural gas can cut Scope 1 emissions by ~50%.' });
+                recos.push({ icon: '🚌', title: 'Remote Work Policy', text: '2 WFH days/week cuts commute emissions by 40%.' });
+                recos.push({ icon: '📊', title: 'Science-Based Target', text: 'Set an SBTi-validated target aligned with the 1.5°C pathway.' });
+                recos.push({ icon: '💰', title: 'Internal Carbon Price', text: 'A shadow carbon price of $50–100/t guides better capex decisions.' });
+            }
+            document.getElementById('reco-grid').innerHTML = recos.slice(0, 6)
+                .map(rc => `<div class="reco-item"><div class="reco-icon">${rc.icon}</div><div class="reco-text"><strong>${rc.title}</strong>${rc.text}</div></div>`).join('');
+        }
+
+        function num(v, dec = 2) { return (parseFloat(v) || 0).toFixed(dec); }
+
+        // ── DOWNLOAD REPORT ───────────────────────────────────
+        function downloadReport() {
+            if (!lastResult) return;
+            const d = lastResult, os = d.offset_summary || {};
+            const offsetDone = parseFloat(os.total_offset) || 0;
+            const pct = parseFloat(os.pct_offset) || 0;
+            const netLeft = Math.max(0, d.total - offsetDone);
+            const rows = Object.entries(d.breakdown).filter(([, v]) => v > 0)
+                .map(([k, v]) => `<tr><td>${k}</td><td style="text-align:right;font-weight:600">${parseFloat(v).toFixed(3)}t</td><td style="text-align:right;color:#6b7280">${d.total > 0 ? (v / d.total * 100).toFixed(1) : 0}%</td></tr>`).join('');
+            const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>CarbonX Report</title>
+<style>body{font-family:sans-serif;max-width:680px;margin:0 auto;padding:32px;color:#111}
+h1{color:#16a34a;margin-bottom:4px}.meta{color:#6b7280;font-size:13px;margin-bottom:20px}
+.kr{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.k{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px}
+.kl{font-size:10px;font-weight:700;text-transform:uppercase;color:#4d7254;margin-bottom:3px}
+.kv{font-size:20px;font-weight:900;color:#0f2212}
+table{width:100%;border-collapse:collapse;margin-bottom:16px}
+th{background:#f9fafb;padding:8px;text-align:left;font-size:11px;color:#6b7280;border-bottom:2px solid #e5e7eb}
+td{padding:8px;border-bottom:1px solid #f0f0f0;font-size:13px}
+.bw{background:#e5e7eb;border-radius:4px;height:10px;overflow:hidden;margin:5px 0}
+.bf{height:100%;background:linear-gradient(90deg,#22c55e,#86efac);width:${Math.min(pct, 100)}%}
+.ft{margin-top:24px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:10px;color:#9ca3af;text-align:center}</style>
+</head><body>
+<h1>🌿 CarbonX Carbon Report</h1>
+<div class="meta">Generated: ${new Date().toLocaleString('en-IN')} · Mode: ${d.mode === 'personal' ? 'Personal' : 'Industrial'}</div>
+<div class="kr">
+  <div class="k"><div class="kl">Annual Footprint</div><div class="kv">${d.total}t CO₂e</div></div>
+  <div class="k"><div class="kl">Monthly Avg</div><div class="kv">${(d.total / 12).toFixed(2)}t</div></div>
+  <div class="k"><div class="kl" style="color:#16a34a">Credits Offset</div><div class="kv" style="color:#16a34a">${offsetDone.toFixed(2)}t</div></div>
+</div>
+<table><thead><tr><th>Emission Source</th><th style="text-align:right">tCO₂e/yr</th><th style="text-align:right">Share</th></tr></thead>
+<tbody>${rows}</tbody></table>
+<h3 style="margin-bottom:8px">🌿 Offset Progress — ${pct}% neutralised</h3>
+<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+  <span>Offset: <strong style="color:#16a34a">${offsetDone.toFixed(2)}t</strong></span>
+  <span>Remaining: <strong style="color:#f59e0b">${netLeft.toFixed(2)}t</strong></span>
+</div>
+<div class="bw"><div class="bf"></div></div>
+<div class="ft">CarbonX · IPCC AR6, DEFRA 2023, CEA 2023 · Open in browser → Print → Save as PDF</div>
+</body></html>`;
+            const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([doc], { type: 'text/html' })), download: 'CarbonX_Report_' + new Date().toISOString().slice(0, 10) + '.html' });
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+
+        // ── FACTS CARD ────────────────────────────────────────
+        const FC = [
+            { i: '🌡️', t: 'The last decade was the hottest ever recorded — every single year beat the previous record.', s: 'WMO Global Climate Report, 2023' },
+            { i: '✈️', t: 'One Mumbai–London return flight emits ~2.5t CO₂ per passenger — more than an average Indian emits in a full year.', s: 'ICAO Carbon Calculator, 2023' },
+            { i: '🐄', t: 'Beef produces 20× more greenhouse gas than tofu per gram of protein. Cutting red meat 3 days/week saves ~500 kg CO₂/yr.', s: 'Oxford Food Systems Study, 2018' },
+            { i: '☀️', t: 'Solar energy costs dropped 89% since 2010. It is now the cheapest electricity source in human history.', s: 'IRENA, 2023' },
+            { i: '🌳', t: 'Forests absorb ~2.6 billion tonnes of CO₂/year — about a third of all fossil fuel emissions.', s: 'Nature Climate Change, 2021' },
+            { i: '🚗', t: 'The average petrol car emits roughly its own weight in CO₂ every year. EVs cut this by 70% even on a coal grid.', s: 'ICCT Global EV Outlook, 2023' },
+            { i: '💡', t: 'Switching all home lighting to LEDs saves ~400 kg CO₂ per household per year.', s: 'US Department of Energy, 2023' },
+            { i: '🌍', t: "India's average carbon footprint is 1.9 tCO₂/person. The global net zero target is 2.0t by 2050.", s: 'Global Carbon Project, 2023' },
+        ];
+        let fcIdx = 0, fcTimer = null;
+        function fcDots() {
+            const el = document.getElementById('fc-dots');
+            if (el) el.innerHTML = FC.map((_, i) => `<span class="fc-dot${i === fcIdx ? ' fc-dot-on' : ''}"></span>`).join('');
+        }
+        function fcRender(anim) {
+            const f = FC[fcIdx];
+            const txt = document.getElementById('fc-text'), src = document.getElementById('fc-source'), ico = document.getElementById('fc-icon-wrap');
+            if (!txt) return;
+            const go = () => { txt.textContent = f.t; src.textContent = f.s; if (ico) ico.textContent = f.i; fcDots(); resetBar(); };
+            if (anim) { txt.style.opacity = '0'; txt.style.transform = 'translateY(8px)'; src.style.opacity = '0'; setTimeout(() => { go(); txt.style.opacity = '1'; txt.style.transform = 'translateY(0)'; src.style.opacity = '1'; }, 260); }
+            else { txt.style.opacity = '1'; txt.style.transform = 'translateY(0)'; src.style.opacity = '1'; go(); }
+        }
+        function resetBar() { const b = document.getElementById('fc-bar'); if (!b) return; b.style.transition = 'none'; b.style.width = '0%'; setTimeout(() => { b.style.transition = 'width 7s linear'; b.style.width = '100%'; }, 50); }
+        function fcNext() { fcIdx = (fcIdx + 1) % FC.length; fcRender(true); fcRestart(); }
+        function fcPrev() { fcIdx = (fcIdx - 1 + FC.length) % FC.length; fcRender(true); fcRestart(); }
+        function fcRestart() { if (fcTimer) clearInterval(fcTimer); fcTimer = setInterval(fcNext, 7500); }
+        fcIdx = Math.floor(Math.random() * FC.length);
+        fcRender(false); fcRestart();
+    </script>
+    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

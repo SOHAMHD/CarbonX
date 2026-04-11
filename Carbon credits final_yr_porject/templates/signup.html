@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | CarbonX</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .error {
+            color: #ef4444;
+            font-size: 0.85rem;
+        }
+
+        .success {
+            color: #22c55e;
+            font-size: 0.85rem;
+        }
+    </style>
+
+</head>
+
+<body class="bg-gray-100">
+    <header class="fixed top-0 left-0 w-full z-50 backdrop-blur-lg bg-white/70 border-b border-gray-200">
+
+        <div class="w-full px-8 py-4 flex items-center justify-between">
+
+            <!-- LEFT EDGE: LOGO -->
+            <div class="text-xl font-bold text-green-600">
+                🌱 CarbonX
+            </div>
+
+            <!-- RIGHT EDGE: NAV + LOGIN -->
+            <div class="flex items-center gap-8">
+
+                <nav class="hidden md:flex items-center gap-6 text-gray-700 font-medium">
+                    <a href="/" class="hover:text-green-600 transition">Home</a>
+                    <a href="/store" class="hover:text-green-600 transition">Store</a>
+                    <a href="/calculator" class="hover:text-green-600 transition">Calculator</a>
+                    <a href="/about" class="hover:text-green-600 transition">About</a>
+                </nav>
+
+                <a href="/login" class="text-gray-700 hover:text-green-600 font-medium transition">
+                    Login
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <div class="flex items-center justify-center min-h-screen">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+
+            <h2 class="text-2xl font-bold text-center">Create Account</h2>
+            <p class="text-gray-500 text-center mb-6">Join CarbonX 🌱</p>
+
+            <form method="POST" id="signupForm">
+
+                <input type="text" name="username" id="username" placeholder="Username"
+                    class="w-full p-3 mb-2 border rounded-lg">
+                <p id="usernameError" class="error"></p>
+
+                <input type="email" name="email" id="email" placeholder="Email"
+                    class="w-full p-3 mt-3 mb-2 border rounded-lg">
+                <p id="emailError" class="error"></p>
+
+                <input type="password" name="password" id="password" placeholder="Password"
+                    class="w-full p-3 mt-3 mb-2 border rounded-lg">
+                <p id="passwordError" class="error"></p>
+
+                <input type="password" id="confirmPassword" placeholder="Confirm Password"
+                    class="w-full p-3 mt-3 mb-2 border rounded-lg">
+                <p id="confirmError" class="error"></p>
+
+                <button type="submit"
+                    class="w-full bg-green-600 text-white py-3 rounded-lg mt-4 hover:bg-green-700 transition">
+                    Sign Up
+                </button>
+
+            </form>
+
+            <p class="text-center mt-4 text-sm">
+                Already have an account?
+                <a href="/login" class="text-green-600 font-semibold">Login</a>
+            </p>
+
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("signupForm");
+
+        form.addEventListener("submit", function (e) {
+            let valid = true;
+
+            // USERNAME
+            const username = document.getElementById("username").value;
+            if (username.length < 3) {
+                document.getElementById("usernameError").innerText = "Username must be at least 3 characters";
+                valid = false;
+            } else {
+                document.getElementById("usernameError").innerText = "";
+            }
+
+            // EMAIL
+            const email = document.getElementById("email").value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById("emailError").innerText = "Invalid email";
+                valid = false;
+            } else {
+                document.getElementById("emailError").innerText = "";
+            }
+
+            // PASSWORD
+            const password = document.getElementById("password").value;
+            if (password.length < 6) {
+                document.getElementById("passwordError").innerText = "Password must be at least 6 characters";
+                valid = false;
+            } else {
+                document.getElementById("passwordError").innerText = "";
+            }
+
+            // CONFIRM PASSWORD
+            const confirm = document.getElementById("confirmPassword").value;
+            if (password !== confirm) {
+                document.getElementById("confirmError").innerText = "Passwords do not match";
+                valid = false;
+            } else {
+                document.getElementById("confirmError").innerText = "";
+            }
+
+            if (!valid) e.preventDefault();
+        });
+    </script>
+
+</body>
+
+</html>

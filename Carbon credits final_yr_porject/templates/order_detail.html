@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Order {{ order.order_number }} — CarbonX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --green: #22c55e;
+            --gd: #16a34a;
+            --bg: #f0fdf4;
+            --card: #fff;
+            --tx: #0f2212;
+            --mu: #5a7a5e;
+            --brd: #d4eada
+        }
+
+        body {
+            background: whitesmoke;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            color: var(--tx);
+            min-height: 100vh
+        }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid var(--brd);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0
+        }
+
+        .logo {
+            font-family: Fraunces, serif;
+            font-weight: 900;
+            color: var(--green);
+            font-size: 1.1rem;
+            text-decoration: none
+        }
+
+        .back {
+            color: var(--mu);
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: 600
+        }
+
+        .wrap {
+            max-width: 680px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--brd);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem
+        }
+
+        .order-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem
+        }
+
+        .order-num {
+            font-family: Fraunces, serif;
+            font-size: 1.5rem;
+            font-weight: 900
+        }
+
+        .order-date {
+            font-size: .78rem;
+            color: var(--mu);
+            margin-top: .2rem
+        }
+
+        .status-badge {
+            background: #f5f5f5;
+            color: var(--gd);
+            border-radius: 20px;
+            padding: .35rem .9rem;
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase
+        }
+
+        .co2-hero {
+            background: whitesmoke;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem
+        }
+
+        .co2-num {
+            font-family: Fraunces, serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--gd)
+        }
+
+        .co2-sub {
+            font-size: .82rem;
+            color: var(--mu);
+            margin-top: .3rem
+        }
+
+        .section-title {
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--mu);
+            margin-bottom: 1rem
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--mu);
+            text-align: left;
+            padding: .5rem .75rem;
+            border-bottom: 1px solid var(--brd)
+        }
+
+        td {
+            padding: .75rem;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: .86rem
+        }
+
+        td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: var(--gd)
+        }
+
+        .total-row td {
+            font-weight: 700;
+            font-size: .95rem;
+            border-top: 2px solid var(--brd);
+            border-bottom: none;
+            padding-top: 1rem
+        }
+
+        .print-btn {
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: .65rem 1.4rem;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: .84rem;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .print-btn:hover {
+            background: var(--gd)
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <a href="/" class="logo">🌱 CarbonX</a>
+        <a href="/profile" class="back">&#8592; My Profile</a>
+    </header>
+    <div class="wrap">
+        <div class="card">
+            <div class="order-header">
+                <div>
+                    <div class="order-num">{{ order.order_number }}</div>
+                    <div class="order-date">Placed on {{ order.created_at.strftime("%d %B %Y at %H:%M") }}</div>
+                </div>
+                <div class="status-badge">&#10003; {{ order.status }}</div>
+            </div>
+            <div class="co2-hero">
+                <div class="co2-num">{{ order.total_co2_offset }}t CO&#8322;</div>
+                <div class="co2-sub">Total carbon offset from this order</div>
+            </div>
+            <div class="section-title">Items Purchased</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Qty</th>
+                        <th>Unit Price</th>
+                        <th style="text-align:right">CO&#8322; Offset</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                        <td>{{ item.total_offset }}t</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td colspan="2">Total</td>
+                        <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                        <td>{{ order.total_co2_offset }}t</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top:1.5rem;display:flex;gap:.75rem;flex-wrap:wrap">
+                <button class="print-btn" onclick="window.print()">&#128438; Print / Download</button>
+                <a href="/store"
+                    style="display:inline-block;padding:.65rem 1.4rem;border-radius:10px;border:1.5px solid var(--brd);font-family:inherit;font-weight:700;font-size:.84rem;color:var(--tx);text-decoration:none">Browse
+                    More Projects</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

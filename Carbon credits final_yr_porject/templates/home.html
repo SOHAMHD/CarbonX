@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Credits</title>
+    <link rel="stylesheet" href="/static/CSS/home.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ── Stories of Change Section ── */
+        .stories-section {
+            background: #ffffff;
+            padding: 5rem 2rem;
+        }
+
+        .stories-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .stories-eyebrow {
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #3B6D11;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .stories-eyebrow::before {
+            content: '';
+            width: 24px;
+            height: 1.5px;
+            background: #3B6D11;
+            display: inline-block;
+        }
+
+        .stories-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 500;
+            color: #1a1a1a;
+            margin: 0 0 0.5rem;
+            line-height: 1.2;
+        }
+
+        .stories-title em {
+            font-style: italic;
+            color: #3B6D11;
+        }
+
+        .stories-subtitle {
+            font-size: 14px;
+            color: #666;
+            font-weight: 300;
+            margin: 0 0 3rem;
+        }
+
+        .stories-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: 500px;
+            border: 1px solid #e8e8e8;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .stories-img-side {
+            position: relative;
+            background: #C0DD97;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stories-img-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+            transition: opacity 0.3s ease;
+            image-rendering: auto;
+        }
+
+        .stories-img-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.25rem 1.5rem;
+            background: rgba(23, 52, 4, 0.72);
+        }
+
+        .stories-person-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: #EAF3DE;
+            font-weight: 500;
+            margin: 0 0 2px;
+        }
+
+        .stories-person-loc {
+            font-size: 11.5px;
+            color: #C0DD97;
+            letter-spacing: 0.06em;
+            margin: 0;
+        }
+
+        .stories-text-side {
+            padding: 2.5rem 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1rem;
+            background: #ffffff;
+            height: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .stories-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .stories-tag.tag-g {
+            background: #EAF3DE;
+            color: #27500A;
+        }
+
+        .stories-tag.tag-a {
+            background: #FAEEDA;
+            color: #633806;
+        }
+
+        .stories-tag.tag-t {
+            background: #E1F5EE;
+            color: #085041;
+        }
+
+        .stories-card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #1a1a1a;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .stories-body {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.75;
+            font-weight: 300;
+            margin: 0;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical;
+        }
+
+        .stories-blockquote {
+            border-left: 2px solid #639922;
+            padding-left: 1rem;
+            font-style: italic;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.65;
+            margin: 0;
+            border-radius: 0;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .stories-stats {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stories-stat {
+            flex: 1;
+            background: #f6f6f4;
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+        }
+
+        .stories-stat-num {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #1a1a1a;
+            display: block;
+        }
+
+        .stories-stat-lbl {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #888;
+        }
+
+        .stories-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.75rem;
+        }
+
+        .stories-dots {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .stories-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d0d0cc;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .stories-dot.active {
+            background: #3B6D11;
+            transform: scale(1.3);
+        }
+
+        .stories-arrows {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stories-arrow {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid #d0d0cc;
+            background: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .stories-arrow:hover {
+            background: #f6f6f4;
+        }
+
+        .stories-arrow svg {
+            width: 16px;
+            height: 16px;
+            stroke: #1a1a1a;
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .stories-count {
+            font-size: 12px;
+            color: #888;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        @media (max-width: 680px) {
+            .stories-panel {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .stories-img-side {
+                height: 260px;
+            }
+
+            .stories-text-side {
+                padding: 1.5rem;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HERO SECTION -->
+    <div class="hero-container">
+
+        <!-- BACKGROUND VIDEO -->
+        <video autoplay muted loop playsinline class="bg-video">
+            <source src="/static/videos/1448735-uhd_4096_2160_24fps.mp4" type="video/mp4">
+        </video>
+
+        <!-- OVERLAY -->
+        <div class="overlay"></div>
+
+        <!-- HEADER -->
+        {% include 'navbar.html' %}
+
+        <!-- CENTER TEXT -->
+        <div class="hero-content">
+            <h1>Invest in a greener future.</h1>
+            <button class="cta-btn">
+                <a href="/calculator">START OFFSETING TODAY</a>
+            </button>
+        </div>
+
+        <!-- CO2 COUNTER -->
+        <div class="co2-counter" id="counterSection">
+            <p class="counter-label">CO₂ Offset Till Now:</p>
+            <h2 id="co2Value">0 T</h2>
+            <button class="impact-btn"><a href="/impact">Carbon Impact</a></button>
+        </div>
+
+    </div>
+
+    <!-- FEATURES -->
+    <section class="features" aria-label="features">
+        <div class="feature">
+            <h4>Real-time Carbon Tracking</h4>
+            <p>Track your daily carbon footprint based on your activities and consumption patterns. Get a clear
+                breakdown of emissions and understand where you can reduce your impact in real time.</p>
+        </div>
+        <div class="feature">
+            <h4>Carbon Offset Marketplace</h4>
+            <p>Browse and purchase verified carbon offset products directly from the platform. Support initiatives like
+                reforestation and sustainability projects while balancing your emissions.</p>
+        </div>
+        <div class="feature">
+            <h4>Smart Reduction Insights</h4>
+            <p>Receive practical suggestions to lower your carbon footprint based on your usage. Identify high-impact
+                areas and take simple steps toward a more sustainable lifestyle.</p>
+        </div>
+        <div class="feature">
+            <h4>Your Sustainability Dashboard</h4>
+            <p>View your carbon data, purchases, and impact in one place. Track your progress over time and see how your
+                actions contribute to a greener future.</p>
+        </div>
+    </section>
+
+    <!-- THREE STEP PROCESS -->
+    <section class="process-section">
+        <h2 class="process-title">Simple Three-Step Process</h2>
+        <p class="process-subtitle">Start reducing your carbon footprint in just a few steps</p>
+        <div class="process-container">
+            <div class="process-card">
+                <div class="step-circle">1</div>
+                <h3>Calculate Your Footprint</h3>
+                <p>Use our carbon calculator to estimate emissions from travel, electricity, and daily activities.</p>
+            </div>
+            <div class="process-card">
+                <div class="step-circle">2</div>
+                <h3>Choose Carbon Projects</h3>
+                <p>Support verified environmental projects like reforestation, renewable energy, and ecosystem
+                    restoration.</p>
+            </div>
+            <div class="process-card">
+                <div class="step-circle">3</div>
+                <h3>Offset & Track Impact</h3>
+                <p>Purchase carbon credits and track your environmental impact through your personal dashboard.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="impact-section">
+        <h2 class="impact-title">Our Impact</h2>
+        <p class="impact-subtitle">Trusted by organizations working toward a greener future</p>
+        <div class="impact-container">
+            <div class="impact-card">
+                <h3>50+</h3>
+                <p>Organizations Participating</p>
+            </div>
+            <div class="impact-card">
+                <h3>100M</h3>
+                <p>Carbon Credits Tracked</p>
+            </div>
+            <div class="impact-card">
+                <h3>75B+</h3>
+                <p>Tons CO₂ Offset</p>
+            </div>
+            <div class="impact-card">
+                <h3>$1B+</h3>
+                <p>Climate Investments Generated</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing-section">
+        <h1 class="pricing-title">Choose your level</h1>
+        <p class="pricing-subtitle">Pick the plan that fits how you work</p>
+        <div class="billing-toggle">
+            <button class="active" id="monthlyBtn">Monthly</button>
+            <button id="yearlyBtn">Yearly</button>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3>Starter plan</h3>
+                <h2 class="price" data-month="0" data-year="0">Free</h2>
+                <ul>
+                    <li>✔ Essential tools included</li>
+                    <li>✔ One project maximum</li>
+                    <li>✔ Email support</li>
+                </ul>
+                <button class="start-btn">Buy now</button>
+            </div>
+            <div class="pricing-card">
+                <h3>Professional plan</h3>
+                <h2 class="price" data-month="19" data-year="199">$19</h2>
+                <ul>
+                    <li>✔ Unlimited projects</li>
+                    <li>✔ Priority support</li>
+                    <li>✔ Advanced analytics</li>
+                </ul>
+                <button class="start-btn">Buy now</button>
+            </div>
+            <div class="pricing-card">
+                <h3>Complete plan</h3>
+                <h2 class="price" data-month="29" data-year="299">$29</h2>
+                <ul>
+                    <li>✔ Team collaboration</li>
+                    <li>✔ Everything included</li>
+                    <li>✔ Custom integrations</li>
+                    <li>✔ Dedicated account manager</li>
+                </ul>
+                <button class="start-btn">Buy now</button>
+            </div>
+            <div class="pricing-card">
+                <h3>Enterprise plan</h3>
+                <h2 class="price" data-month="49" data-year="499">$49</h2>
+                <ul>
+                    <li>✔ API access</li>
+                    <li>✔ White label options</li>
+                    <li>✔ Five projects maximum</li>
+                    <li>✔ Email support</li>
+                </ul>
+                <button class="start-btn">Buy now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── STORIES OF CHANGE SECTION ── -->
+    <section class="stories-section">
+        <div class="stories-inner">
+
+            <div class="stories-eyebrow">Real stories of change</div>
+            <h2 class="stories-title">Your credit,<br><em>their future.</em></h2>
+            <p class="stories-subtitle">Every offset funds a verified project — and a real life transformed.</p>
+
+            <div class="stories-panel" id="storiesPanel">
+                <div class="stories-img-side">
+                    <img id="storiesPhoto" src="/static/images/testimonial-1.jpg" alt="" />
+                    <div class="stories-img-overlay">
+                        <p class="stories-person-name" id="storiesName"></p>
+                        <p class="stories-person-loc" id="storiesLoc"></p>
+                    </div>
+                </div>
+                <div class="stories-text-side">
+                    <span class="stories-tag" id="storiesTag"></span>
+                    <h3 class="stories-card-title" id="storiesCardTitle"></h3>
+                    <p class="stories-body" id="storiesBody"></p>
+                    <blockquote class="stories-blockquote" id="storiesQuote"></blockquote>
+                    <div class="stories-stats" id="storiesStats"></div>
+                </div>
+            </div>
+
+            <div class="stories-pagination">
+                <div class="stories-dots" id="storiesDots"></div>
+                <span class="stories-count" id="storiesCount"></span>
+                <div class="stories-arrows">
+                    <button class="stories-arrow" id="storiesPrev" aria-label="Previous">
+                        <svg viewBox="0 0 24 24">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                    <button class="stories-arrow" id="storiesNext" aria-label="Next">
+                        <svg viewBox="0 0 24 24">
+                            <polyline points="9 6 15 12 9 18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    {% include 'blogs.html' %}
+    {% include 'testimonial.html' %}
+    {% include 'footer.html' %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script>
+        // ── Stories of Change JS ──
+        const storiesData = [
+            {
+                name: "Fatima Al-Rashid",
+                loc: "Central Anatolia, Turkey",
+                tag: "Sustainable Farming", tagClass: "tag-g",
+                photo: "/static/images/testimonial-1.jpg",
+                title: "Seeds of change — sown by hand",
+                body: "Fatima has farmed the same dry plateau her family has worked for three generations. Carbon credit funding reached her cooperative in 2022, enabling drought-resistant seed programmes and soil restoration. Today her yields are up 40% and her community no longer fears the dry season.",
+                quote: "For the first time, I planted without fear. The soil is coming back to life, and so are we.",
+                stats: [["40%", "yield increase"], ["3 seasons", "soil restored"]]
+            },
+            {
+                name: "Joseph & Community",
+                loc: "Kitui County, Kenya",
+                tag: "Reforestation", tagClass: "tag-t",
+                photo: "/static/images/testimonial_2.jpg",
+                title: "A barren field, now a growing forest",
+                body: "Joseph and his neighbours were among the first to join a carbon-funded reforestation drive in Kitui County. What was once degraded scrubland is now a 15-hectare stand of native trees. The project has created stable employment for over 30 local men and women who tend and guard the forest year-round.",
+                quote: "We used to leave this land because there was nothing here. Now we have reason to stay — and to build.",
+                stats: [["15 ha", "reforested"], ["30+", "jobs created"]]
+            },
+            {
+                name: "Isabel Munguambe",
+                loc: "Mozambique, East Africa",
+                tag: "Clean Cooking", tagClass: "tag-a",
+                photo: "/static/images/testimonial_3.jpg",
+                title: "A stove that paid for itself in weeks",
+                body: "Before carbon-funded cookstoves reached her village, Isabel's family spent most of their income on firewood. Wood smoke filled her home daily, causing chronic respiratory problems for her children. The new efficient stove changed everything — cutting fuel costs dramatically and keeping her family healthier.",
+                quote: "It paid for itself in a few weeks. Now I use that money to buy food for my children.",
+                stats: [["$7.50", "saved / month"], ["60 lbs", "less wood / week"]]
+            },
+            {
+                name: "Ramesh Sharma",
+                loc: "Panna District, India",
+                tag: "Agroforestry", tagClass: "tag-g",
+                photo: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=1200&q=90",
+                title: "Fruit trees that doubled a farmer's income",
+                body: "Ramesh joined the Panna Afforestation Project, which plants mango, guava, neem, and medicinal species on degraded farmland. Through combined income from fruit sales and carbon credit revenues, farmers in the project are on track to double their household income over the project's 30-year span.",
+                quote: "I planted the trees for my children. Now the trees and the carbon money together give us more than farming ever did.",
+                stats: [["2x", "income potential"], ["30 yrs", "project lifespan"]]
+            }
+        ];
+
+        let storiesCur = 0;
+
+        function renderStory(idx) {
+            const s = storiesData[idx];
+            const photo = document.getElementById('storiesPhoto');
+            photo.style.opacity = '0';
+            setTimeout(() => {
+                photo.src = s.photo;
+                photo.alt = s.name;
+                photo.onload = () => { photo.style.opacity = '1'; };
+            }, 150);
+            document.getElementById('storiesName').textContent = s.name;
+            document.getElementById('storiesLoc').textContent = s.loc;
+            const tag = document.getElementById('storiesTag');
+            tag.textContent = s.tag;
+            tag.className = 'stories-tag ' + s.tagClass;
+            document.getElementById('storiesCardTitle').textContent = s.title;
+            document.getElementById('storiesBody').textContent = s.body;
+            document.getElementById('storiesQuote').textContent = '\u201C' + s.quote + '\u201D';
+            document.getElementById('storiesStats').innerHTML = s.stats.map(([n, l]) =>
+                `<div class="stories-stat"><span class="stories-stat-num">${n}</span><span class="stories-stat-lbl">${l}</span></div>`
+            ).join('');
+            document.getElementById('storiesCount').textContent = (idx + 1) + ' of ' + storiesData.length;
+            document.querySelectorAll('.stories-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+        }
+
+        function goStory(dir) {
+            storiesCur = (storiesCur + dir + storiesData.length) % storiesData.length;
+            renderStory(storiesCur);
+        }
+
+        const dotsEl = document.getElementById('storiesDots');
+        storiesData.forEach((_, i) => {
+            const d = document.createElement('button');
+            d.className = 'stories-dot' + (i === 0 ? ' active' : '');
+            d.setAttribute('aria-label', 'Story ' + (i + 1));
+            d.onclick = () => { storiesCur = i; renderStory(storiesCur); };
+            dotsEl.appendChild(d);
+        });
+
+        document.getElementById('storiesPrev').onclick = () => goStory(-1);
+        document.getElementById('storiesNext').onclick = () => goStory(1);
+        renderStory(0);
+    </script>
+
+</body>
+
+</html>

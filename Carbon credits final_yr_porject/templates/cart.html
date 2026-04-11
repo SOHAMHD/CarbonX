@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart | CarbonX</title>
+
+    <link rel="stylesheet" href="static/CSS/cart.css">
+
+</head>
+
+<body>
+    <header class="header">
+
+        <div class="logo">🌱 CarbonX</div>
+
+        <nav class="nav">
+
+            <a href="/">Home</a>
+            <a href="/store">Projects</a>
+            <a href="/about">About</a>
+            <a href="/calculator">Calculate</a>
+            <a href="/cart" class="cart-link">
+
+                Cart
+
+                {% if cart_count > 0 %}
+                <span class="cart-badge">{{ cart_count }}</span>
+                {% endif %}
+
+            </a>
+            {% if current_user.is_authenticated %}
+
+            <div class="user-avatar" onclick="openMenu()" title="Profile">
+                {{ current_user.username[0]|upper }}
+            </div>
+
+            {% else %}
+
+            <a href="{{ url_for('login', next=request.path) }}" class="login-link">Login</a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+
+    {% if current_user.is_authenticated %}
+
+    <!-- OVERLAY -->
+    <div id="menuOverlay" class="menu-overlay" onclick="closeMenu()"></div>
+
+    <!-- SIDE MENU -->
+    <div id="userMenu" class="side-menu">
+
+        <!-- HEADER -->
+        <div class="menu-header">
+
+            <div class="menu-profile">
+
+                <!-- AVATAR -->
+                <div class="avatar">
+                    {{ current_user.username[0]|upper if current_user.username else "U" }}
+                </div>
+
+                <!-- USER INFO -->
+                <div class="profile-text">
+                    <span class="username">
+                        {{ current_user.username }}
+                    </span><br>
+                    <small>Carbon Investor</small>
+                </div>
+
+            </div>
+
+            <!-- CLOSE -->
+            <button class="close-btn" onclick="closeMenu()">✕</button>
+
+        </div>
+
+        <!-- LINKS -->
+        <div class="menu-links">
+            <a href="/">Home</a>
+            <a href="/profile">My Profile</a>
+            <a href="/store">Explore Projects</a>
+
+            <hr>
+
+            <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <div class="cart-container">
+
+        <h2 class="cart-title">Shopping Cart</h2>
+
+        {% if cart_items %}
+
+        <div class="cart-grid">
+
+            <!-- LEFT: ITEMS -->
+            <div class="cart-items">
+
+                {% for item in cart_items %}
+                <div class="cart-card" id="cart-item-{{ item.product_id }}">
+
+                    <img src="{{ url_for('static', filename='images/' + item.image) }}">
+
+                    <div class="cart-details">
+                        <h3>{{ item.product_name }}</h3>
+                        <p>$ {{ item.price }}</p>
+                    </div>
+
+                    <div class="cart-actions">
+
+                        <div class="cart-qty">
+                            <button onclick="updateCart('{{ item.product_id }}', -1)">-</button>
+                            <span id="qty-{{ item.product_id }}">{{ item.quantity }}</span>
+                            <button onclick="updateCart('{{ item.product_id }}', 1)">+</button>
+                        </div>
+
+                        <div class="cart-price" id="price-{{ item.product_id }}">
+                            {{ item.price * item.quantity }}
+                        </div>
+
+                        <button onclick="removeItem('{{ item.product_id }}')" class="remove-btn">
+                            ✕
+                        </button>
+
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <!-- RIGHT: SUMMARY -->
+            <div class="cart-summary">
+
+                <h3>Order Summary</h3>
+
+                <div class="summary-row">
+                    <span>Total</span>
+                    <span id="cart-total">$ {{ total }}</span>
+                </div>
+                <a href="/checkout-page">
+                    <button class="checkout-btn">Proceed to Checkout →</button>
+                </a>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY CART UI -->
+        <div class="empty-cart">
+
+            <div class="empty-icon">🛒</div>
+
+            <h2>Your cart is empty</h2>
+
+            <p>Looks like you haven’t added anything yet.</p>
+
+            <a href="/store">
+                <button class="shop-btn">Start Shopping</button>
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

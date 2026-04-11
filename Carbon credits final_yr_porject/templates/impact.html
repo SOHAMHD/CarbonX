@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonX — The Impact</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: auto
+        }
+
+        body {
+            background: #0c0c0c;
+            color: #fff;
+            font-family: 'Syne', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* CURSOR */
+        #cursor {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #fff;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: background .4s, width .3s, height .3s;
+            mix-blend-mode: difference;
+        }
+
+        #cursor-ring {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .25);
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: width .3s, height .3s, border-color .4s;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.6rem 3rem;
+            mix-blend-mode: difference;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: .9rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+
+        .nav-back {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: #fff;
+            text-decoration: none;
+            transition: color .3s;
+        }
+
+        .nav-back:hover {
+            color: #fff
+        }
+
+        /* CANVAS */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* GRAIN */
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: .45;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+        }
+
+        /* HERO */
+        #s-hero {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 14vh;
+            text-align: center;
+        }
+
+        .hero-eye {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .6rem;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .2);
+            margin-bottom: 1.8rem;
+        }
+
+        .hero-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(5rem, 14vw, 13rem);
+            line-height: .9;
+            letter-spacing: -.02em;
+            color: #fff;
+        }
+
+        .hero-num sup {
+            font-size: .2em;
+            vertical-align: super;
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(255, 255, 255, .25);
+        }
+
+        .live-row {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            justify-content: center;
+            margin-top: 1.2rem;
+        }
+
+        .live-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #fff;
+            animation: pd 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pd {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .2
+            }
+        }
+
+        .live-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .6rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .25);
+        }
+
+        .hero-desc {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1rem, 1.8vw, 1.25rem);
+            color: rgba(255, 255, 255, .3);
+            max-width: 440px;
+            margin: 2.2rem auto 0;
+            line-height: 1.9;
+        }
+
+        .scroll-line {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .7rem;
+        }
+
+        .s-bar {
+            width: 1px;
+            height: 64px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, .2));
+            animation: sg 2s ease-in-out infinite;
+        }
+
+        @keyframes sg {
+
+            0%,
+            100% {
+                transform: scaleY(.3);
+                opacity: .3
+            }
+
+            50% {
+                transform: scaleY(1);
+                opacity: 1
+            }
+        }
+
+        .s-txt {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .5rem;
+            letter-spacing: .3em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .15);
+        }
+
+        /* FORK — editorial split */
+        #s-fork {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+        }
+
+        .fork-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            position: relative;
+        }
+
+        .fork-vline {
+            position: absolute;
+            left: 50%;
+            top: 8vh;
+            bottom: 8vh;
+            width: 1px;
+            background: rgba(255, 255, 255, .07);
+            z-index: 4;
+        }
+
+        .f-side {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8vh 5vw 8vh 6vw;
+            cursor: pointer;
+            overflow: hidden;
+            transition: background .5s;
+        }
+
+        .f-side:hover {
+            background: rgba(255, 255, 255, .015);
+        }
+
+        .f-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .55rem;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .15);
+            margin-bottom: 3.5rem;
+        }
+
+        .f-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3.5rem, 5.5vw, 6rem);
+            line-height: 1.02;
+            letter-spacing: -.015em;
+            color: rgba(255, 255, 255, .88);
+            margin-bottom: 1.8rem;
+        }
+
+        .f-body {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.05rem;
+            line-height: 1.85;
+            color: rgba(255, 255, 255, .28);
+            max-width: 340px;
+            margin-bottom: 3.5rem;
+        }
+
+        .f-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: .9rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .58rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            padding: .9rem 1.6rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: transparent;
+            color: rgba(255, 255, 255, .45);
+            border-radius: 1px;
+            cursor: pointer;
+            transition: border-color .3s, color .3s, background .3s;
+        }
+
+        .f-cta:hover {
+            border-color: rgba(255, 255, 255, .4);
+            color: #fff;
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .f-arr {
+            transition: transform .3s;
+        }
+
+        .f-cta:hover .f-arr {
+            transform: translateX(5px);
+        }
+
+        /* giant ghost number */
+        .f-ghost {
+            position: absolute;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            font-size: clamp(14rem, 22vw, 26rem);
+            line-height: 1;
+            color: rgba(255, 255, 255, .018);
+            pointer-events: none;
+            user-select: none;
+            bottom: -3rem;
+        }
+
+        .f-left .f-ghost {
+            right: -2vw;
+        }
+
+        .f-right .f-ghost {
+            left: -2vw;
+        }
+
+        /* STORY */
+        .story {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 6vw;
+        }
+
+        .s-inner {
+            max-width: 1060px;
+            width: 100%;
+        }
+
+        .ch-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .55rem;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .15);
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .ch-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .s-head {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3.2rem, 6.5vw, 7rem);
+            line-height: 1.01;
+            letter-spacing: -.02em;
+            margin-bottom: 2rem;
+            max-width: 880px;
+            margin: 10px;
+        }
+
+        .s-stat {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1rem, 2.5vw, 1.7rem);
+            letter-spacing: -.01em;
+            margin-bottom: 2rem;
+            opacity: .9;
+        }
+
+        .s-body {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+            line-height: 1.95;
+            color: rgba(255, 255, 255, .5);
+            max-width: 580px;
+            margin-bottom: 2.5rem;
+        }
+
+        .s-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            border-left: 2px solid rgba(255, 255, 255, .1);
+            padding-left: 1.5rem;
+            color: rgba(255, 255, 255, .25);
+            max-width: 480px;
+            line-height: 1.75;
+        }
+
+        /* END */
+        .end-scene {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .end-small {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .55rem;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, .15);
+            margin-bottom: 2rem;
+        }
+
+        .end-h {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3rem, 6.5vw, 7rem);
+            line-height: 1;
+            letter-spacing: -.02em;
+            max-width: 800px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .end-p {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1rem, 1.7vw, 1.2rem);
+            color: rgba(255, 255, 255, .38);
+            max-width: 500px;
+            line-height: 1.95;
+            margin: 0 auto 4rem;
+        }
+
+        .end-btn {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: .78rem;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            padding: 1.1rem 3rem;
+            border-radius: 1px;
+            border: none;
+            cursor: pointer;
+            transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s;
+        }
+
+        .end-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .green-btn {
+            background: #4ade80;
+            color: #000;
+        }
+
+        .green-btn:hover {
+            box-shadow: 0 0 50px rgba(74, 222, 128, .25);
+        }
+
+        .white-btn {
+            background: #fff;
+            color: #000;
+        }
+
+        .white-btn:hover {
+            box-shadow: 0 0 50px rgba(255, 255, 255, .15);
+        }
+
+        /* REVEAL */
+        .rv {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity .95s cubic-bezier(.16, 1, .3, 1), transform .95s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .rv.in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .rv2 {
+            transition-delay: .12s;
+        }
+
+        .rv3 {
+            transition-delay: .22s;
+        }
+
+        .rv4 {
+            transition-delay: .32s;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:700px) {
+            .fork-wrap {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .f-side {
+                min-height: 50vh;
+            }
+
+            .fork-vline {
+                display: none;
+            }
+
+            nav {
+                padding: 1.2rem 1.5rem;
+            }
+
+            .story {
+                padding: 3rem 6vw;
+            }
+        }
+
+        a {
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .header {
+            font-size: 150px;
+            margin: 20px auto;
+        }
+
+        #hero {
+            animation: breathe 8s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="grain"></div>
+
+    <nav>
+        <div class="logo"><a href="/">🌱CarbonX</a></div>
+        <a class="nav-back" href="/">← Home</a>
+    </nav>
+
+    <!-- ══ HERO ══ -->
+    <section id="s-hero">
+        <span class="header">The time is ticking</span>
+        <p class="hero-eye rv in">CO₂ released globally — since midnight, today</p>
+        <div class="hero-num rv in"><span id="liveNum">0</span><sup>T</sup></div>
+        <div class="live-row rv in">
+            <div class="live-dot"></div>
+            <span class="live-label">tonnes · live</span>
+        </div>
+        <p class="hero-desc rv in">Every second, 1,100 tonnes of invisible carbon enter the sky. This count never
+            pauses.</p>
+        <div class="scroll-line">
+            <div class="s-bar"></div>
+            <div class="s-txt">Scroll</div>
+        </div>
+    </section>
+
+    <!-- ══ FORK ══ -->
+    <section id="s-fork">
+        <div class="fork-wrap">
+            <div class="fork-vline"></div>
+
+            <div class="f-side f-left" id="fl" onclick="choosePath('green')">
+                <div class="f-ghost">I</div>
+                <div class="f-tag rv">Path 01 · We act</div>
+                <h2 class="f-heading rv rv2">We choose<br>to heal.</h2>
+                <p class="f-body rv rv3">Emissions fall. Forests reclaim what we took. A world earned, not inherited.
+                </p>
+                <button class="f-cta rv rv4">Follow this path <span class="f-arr">→</span></button>
+            </div>
+
+            <div class="f-side f-right" id="fr" onclick="choosePath('red')">
+                <div class="f-ghost">II</div>
+                <div class="f-tag rv">Path 02 · We ignore</div>
+                <h2 class="f-heading rv rv2">We choose<br>to burn.</h2>
+                <p class="f-body rv rv3">Temperatures spiral. Cities disappear. The silence that follows is not peace.
+                </p>
+                <button class="f-cta rv rv4">Follow this path <span class="f-arr">→</span></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ GREEN PATH ══ -->
+    <div id="green-path" style="display:none">
+
+        <section class="story" data-chapter="g0">
+            <div class="s-inner">
+                <div class="ch-label rv">Chapter 01 — The Turning</div>
+                <h2 class="s-head rv rv2">The world<br><em>chose differently.</em></h2>
+                <div class="s-stat rv rv3">−18% emissions — 2027</div>
+                <p class="s-body rv rv3">Carbon markets activated at scale. The last coal plant in Europe went dark
+                    ahead of schedule. It was quiet, unglamorous policy work — but it was working.</p>
+                <p class="s-quote rv rv4">"The planet doesn't need saving. It needs us to stop destroying it."</p>
+            </div>
+        </section>
+
+        <section class="story" data-chapter="g1">
+            <div class="s-inner">
+                <div class="ch-label rv">Chapter 02 — The Return</div>
+                <h2 class="s-head rv rv2">Forests remembered<br><em>how to grow.</em></h2>
+                <div class="s-stat rv rv3">1.2 billion trees planted — 2030</div>
+                <p class="s-body rv rv3">The Amazon stopped shrinking — then, improbably, started expanding again. Coral
+                    reefs, once bleached to silence, began to colour. Mangroves reclaimed coastlines nobody thought
+                    could be saved.</p>
+                <p class="s-quote rv rv4">"We thought it was too late. We were wrong about that, too."</p>
+            </div>
+        </section>
+
+        <section class="story" data-chapter="g2">
+            <div class="s-inner">
+                <div class="ch-label rv">Chapter 03 — The Breathe</div>
+                <h2 class="s-head rv rv2">Temperature peaked.<br><em>Then fell.</em></h2>
+                <div class="s-stat rv rv3">1.2 °C — warming reversed by 2041</div>
+                <p class="s-body rv rv3">In 2031, global temperature peaked at 1.6°C above pre-industrial. By 2041 it
+                    was 1.2°C. Glaciers stabilised. Monsoons found their rhythm. Children born this year will never know
+                    a coal power plant.</p>
+                <p class="s-quote rv rv4">"A degree and a half doesn't sound like much — until you live through the
+                    difference."</p>
+            </div>
+        </section>
+
+        <section class="end-scene" data-chapter="g3">
+            <p class="end-small rv">Chapter 04 — Your part in this</p>
+            <h2 class="end-h rv rv2">You were<br>part of this.</h2>
+            <p class="end-p rv rv3">This future isn't fantasy. It's a million small choices compounding. Every offset,
+                every shifted habit, every conversation that changed a mind. The green world is still reachable.</p>
+            <button class="end-btn green-btn rv rv4" onclick="window.location.href='/calculator'">Start Offsetting →</button>
+        </section>
+    </div>
+
+    <!-- ══ RED PATH ══ -->
+    <div id="red-path" style="display:none">
+
+        <section class="story" data-chapter="r0">
+            <div class="s-inner">
+                <div class="ch-label rv">Chapter 01 — The Collapse</div>
+                <h2 class="s-head rv rv2">The summits ended<br><em>without agreements.</em></h2>
+                <div class="s-stat rv rv3">+1.5 °C — permanently crossed, 2027</div>
+                <p class="s-body rv rv3">Cheap politics won over long-term survival. The last major climate accord
+                    collapsed in committee. Emissions kept climbing. The 1.5°C threshold — once a warning — became a
+                    memory.</p>
+                <p class="s-quote rv rv4">"We were warned. We chose convenience over consequence."</p>
+            </div>
+        </section>
+
+    <section class="story" data-chapter="r1">
+        <div class="s-inner">
+            <div class="ch-label rv">Chapter 02 — The Burning</div>
+            <h2 class="s-head rv rv2">Wildfires consumed<br><em>continents.</em></h2>
+            <div class="s-stat rv rv3">6.3 million km² of forest — gone by 2035</div>
+            <p class="s-body rv rv3">The Amazon became savanna. Permafrost melted, releasing methane — a feedback
+                loop with no off switch. Eight hundred million people faced severe water scarcity. They called it
+                the burning decade.</p>
+            <p class="s-quote rv rv4">"When the last tree falls, you cannot eat your GDP."</p>
+        </div>
+    </section>
+
+    <section class="story" data-chapter="r2">
+        <div class="s-inner">
+            <div class="ch-label rv">Chapter 03 — The Reckoning</div>
+            <h2 class="s-head rv rv2">Cities fell<br><em>very quietly.</em></h2>
+            <div class="s-stat rv rv3">3.5 billion climate refugees — 2050</div>
+            <p class="s-body rv rv3">Coastal cities drowned. Breadbaskets turned to dust. Entire nations disappeared
+                beneath rising seas. The generation born in 2025 had a name for this era. They called it the
+                betrayal.</p>
+            <p class="s-quote rv rv4">"We had the science. The technology. The time. We chose not to."</p>
+        </div>
+    </section>
+
+    <section class="end-scene" data-chapter="r3">
+        <p class="end-small rv">This is not inevitable.</p>
+        <h2 class="end-h rv rv2">There is<br>still time.</h2>
+        <p class="end-p rv rv3">You've just witnessed what inaction looks like. But you're reading this — which
+            means the window hasn't closed. The future you saw hasn't happened yet. Every offset rewrites it.</p>
+        <button class="end-btn white-btn rv rv4" onclick="window.location.href='/calculator'">There's still time — Start
+            Offsetting →</button>
+    </section>
+
+    </div><!-- end red-path -->
+
+    </div><!-- end wrapper -->
+
+    <script>
+        // ── CURSOR ────────────────────────────────────────────────────
+        const cur = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+        let mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
+        document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+        (function animR() { rx += (mx - rx) * 0.11; ry += (my - ry) * 0.11; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animR); })();
+        document.querySelectorAll('button,a,[onclick]').forEach(el => {
+            el.addEventListener('mouseenter', () => { cur.style.width = '16px'; cur.style.height = '16px'; ring.style.width = '52px'; ring.style.height = '52px'; });
+            el.addEventListener('mouseleave', () => { cur.style.width = '10px'; cur.style.height = '10px'; ring.style.width = '36px'; ring.style.height = '36px'; });
+        });
+
+        // ── LIVE COUNTER ──────────────────────────────────────────────
+        const livEl = document.getElementById('liveNum');
+        const now = new Date();
+        let cnt = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) * 1100;
+        livEl.textContent = Math.floor(cnt).toLocaleString('en-US');
+        setInterval(() => { cnt += 110; livEl.textContent = Math.floor(cnt).toLocaleString('en-US'); }, 100);
+
+        // ── CANVAS ────────────────────────────────────────────────────
+        const cv = document.getElementById('bg-canvas');
+        const cx = cv.getContext('2d');
+        let W, H;
+        function rsz() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+        rsz(); window.addEventListener('resize', rsz);
+
+        // background state (smoothly interpolated)
+        let tR = 12, tG = 12, tB = 12;  // target RGB
+        let cR = 12, cG = 12, cB = 12;  // current RGB
+        // glow orb
+        let gR = 200, gG = 200, gB = 200, gA = 0; // target glow
+        let cgA = 0;                       // current glow alpha
+
+        let particles = [];
+        let pType = 'smoke'; // smoke | leaf | ember
+        let pRate = 0.3;
+
+        function mkP() {
+            if (pType === 'smoke') return {
+                x: Math.random() * W, y: H + 60,
+                vx: (Math.random() - .5) * .5, vy: -(0.25 + Math.random() * .55),
+                r: 100 + Math.random() * 180, a: 0, maxA: .035 + Math.random() * .045,
+                life: 1, decay: .0007 + Math.random() * .0009, t: 'smoke'
+            };
+            if (pType === 'leaf') return {
+                x: Math.random() * W, y: H + 20,
+                vx: (Math.random() - .5) * 1.1, vy: -(0.5 + Math.random() * 1.3),
+                r: 3 + Math.random() * 5, a: .8 + Math.random() * .2,
+                rot: Math.random() * Math.PI * 2, rotV: (Math.random() - .5) * .04,
+                life: 1, decay: .003 + Math.random() * .004,
+                col: ['#4ade80', '#22c55e', '#86efac', '#bbf7d0', '#a3e635'][Math.floor(Math.random() * 5)],
+                t: 'leaf'
+            };
+            return { // ember
+                x: Math.random() * W, y: H + 10,
+                vx: (Math.random() - .5) * 1.8, vy: -(0.6 + Math.random() * 2.2),
+                r: 2 + Math.random() * 5, a: 1, life: 1,
+                decay: .005 + Math.random() * .008,
+                col: ['#f97316', '#ef4444', '#fbbf24', '#dc2626', '#fdba74'][Math.floor(Math.random() * 5)],
+                t: 'ember'
+            };
+        }
+
+        function frame() {
+            // lerp background
+            cR += (tR - cR) * .014; cG += (tG - cG) * .014; cB += (tB - cB) * .014;
+            cgA += (gA - cgA) * .012;
+
+            cx.fillStyle = `rgb(${cR | 0},${cG | 0},${cB | 0})`;
+            cx.fillRect(0, 0, W, H);
+
+            // glow
+            if (cgA > .003) {
+                const gr = cx.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, W * .55);
+                gr.addColorStop(0, `rgba(${gR | 0},${gG | 0},${gB | 0},${cgA.toFixed(3)})`);
+                gr.addColorStop(1, 'transparent');
+                cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+            }
+
+            // spawn
+            if (Math.random() < pRate) particles.push(mkP());
+            if (particles.length > 220) particles.splice(0, 15);
+            particles = particles.filter(p => p.life > 0 && p.y > -80);
+
+            for (const p of particles) {
+                p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+                if (p.t === 'smoke') {
+                    p.a = Math.min(p.maxA, p.a + .0015) * p.life;
+                    p.vx += (Math.random() - .5) * .03;
+                    const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                    g.addColorStop(0, `rgba(160,155,150,${p.a})`);
+                    g.addColorStop(1, 'transparent');
+                    cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cx.fill();
+                } else if (p.t === 'leaf') {
+                    p.rot += p.rotV; p.vx += Math.sin(Date.now() * .001 + p.y * .01) * .02;
+                    cx.save(); cx.globalAlpha = p.a * p.life;
+                    cx.translate(p.x, p.y); cx.rotate(p.rot);
+                    cx.fillStyle = p.col;
+                    cx.beginPath(); cx.ellipse(0, 0, p.r, p.r * .44, 0, 0, Math.PI * 2); cx.fill();
+                    cx.restore();
+                } else {
+                    const sz = (p.r) * p.life;
+                    cx.globalAlpha = p.life * .85;
+                    const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sz * 2.2);
+                    g.addColorStop(0, p.col); g.addColorStop(.45, p.col + '66'); g.addColorStop(1, 'transparent');
+                    cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, sz * 2.2, 0, Math.PI * 2); cx.fill();
+                    cx.globalAlpha = 1;
+                }
+            }
+            cx.globalAlpha = 1;
+            requestAnimationFrame(frame);
+        }
+        frame();
+
+        // ── PATH CHOICE ───────────────────────────────────────────────
+        let chosen = null;
+        function choosePath(type) {
+            if (chosen) return;
+            chosen = type;
+
+            document.getElementById('green-path').style.display = type === 'green' ? 'block' : 'none';
+            document.getElementById('red-path').style.display = type === 'red' ? 'block' : 'none';
+
+            // Both paths start grey/smoky
+            tR = 10; tG = 10; tB = 10; pType = 'smoke'; pRate = .5;
+
+            const first = document.querySelector(`#${type}-path .story`);
+            if (first) setTimeout(() => first.scrollIntoView({ behavior: 'smooth' }), 80);
+        }
+
+        // ── COLOR CHAPTER DATA ─────────────────────────────────────────
+        // Green: grey → very dark forest → richer green → vivid forest → lush
+        const G = [
+            { r: 8, g: 8, b: 8, gR: 120, gG: 140, gB: 120, gA: .03, pt: 'smoke', rate: .35 },
+            { r: 4, g: 16, b: 8, gR: 74, gG: 222, gB: 128, gA: .05, pt: 'leaf', rate: .5 },
+            { r: 2, g: 26, b: 10, gR: 34, gG: 197, gB: 94, gA: .08, pt: 'leaf', rate: .65 },
+            { r: 1, g: 36, b: 12, gR: 22, gG: 163, gB: 74, gA: .1, pt: 'leaf', rate: .7 },
+            { r: 2, g: 22, b: 9, gR: 74, gG: 222, gB: 128, gA: .07, pt: 'leaf', rate: .55 },
+        ];
+        // Red: grey → warm grey → orange heat → deep red → near black
+        const R = [
+            { r: 10, g: 10, b: 10, gR: 180, gG: 120, gB: 80, gA: .02, pt: 'smoke', rate: .35 },
+            { r: 22, g: 10, b: 6, gR: 249, gG: 115, gB: 22, gA: .06, pt: 'ember', rate: .55 },
+            { r: 32, g: 8, b: 4, gR: 220, gG: 38, gB: 38, gA: .1, pt: 'ember', rate: .72 },
+            { r: 18, g: 4, b: 3, gR: 120, gG: 10, gB: 10, gA: .07, pt: 'ember', rate: .6 },
+            { r: 5, g: 2, b: 2, gR: 60, gG: 8, gB: 8, gA: .03, pt: 'ember', rate: .4 },
+        ];
+
+        function lerp(a, b, t) { return a + (b - a) * t; }
+
+        function frac(el) {
+            const r = el.getBoundingClientRect();
+            return Math.max(0, Math.min(1, 1 - (r.top / window.innerHeight)));
+        }
+
+        function onScroll() {
+            // reveal
+            document.querySelectorAll('.rv:not(.in)').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight * .87) el.classList.add('in');
+            });
+
+            if (!chosen) return;
+            const chaps = chosen === 'green' ? G : R;
+            const scenes = [
+                ...document.querySelectorAll(`#${chosen}-path .story`),
+                ...document.querySelectorAll(`#${chosen}-path .end-scene`)
+            ];
+
+            scenes.forEach((sc, i) => {
+                const f = frac(sc);
+                if (f > .08 && f < 1.15) {
+                    const c0 = chaps[Math.min(i, chaps.length - 1)];
+                    const c1 = chaps[Math.min(i + 1, chaps.length - 1)];
+                    const t = Math.max(0, Math.min(1, (f - .08) / .8));
+                    tR = lerp(c0.r, c1.r, t); tG = lerp(c0.g, c1.g, t); tB = lerp(c0.b, c1.b, t);
+                    gR = lerp(c0.gR, c1.gR, t); gG = lerp(c0.gG, c1.gG, t); gB = lerp(c0.gB, c1.gB, t);
+                    gA = lerp(c0.gA, c1.gA, t);
+                    pRate = lerp(c0.rate, c1.rate, t);
+                    pType = f > .45 ? c1.pt : c0.pt;
+                }
+            });
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        // fork reveal on scroll into view
+        const forkObs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) e.target.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+            });
+        }, { threshold: .15 });
+        document.querySelectorAll('#s-fork .f-side').forEach(s => forkObs.observe(s));
+    </script>
+</body>
+
+</html>

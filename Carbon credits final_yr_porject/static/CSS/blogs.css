@@ -1,0 +1,102 @@
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: #1a1a1a;
+            background: #f8faf9;
+        }
+
+        /* HERO */
+        .hero {
+            height: 70vh;
+            background: url('https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-content {
+            position: relative;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            color: #ffff;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: white;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1100px;
+            margin: 80px auto;
+            padding: 0 20px;
+        }
+
+        /* SECTIONS */
+        .section {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            margin-bottom: 80px;
+        }
+
+        .section.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .section img {
+            width: 50%;
+            border-radius: 16px;
+        }
+
+        .text {
+            width: 50%;
+        }
+
+        .text h2 {
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .text p {
+            line-height: 1.8;
+            color: #444;
+        }
+
+        /* MOBILE */
+        @media(max-width: 768px) {
+            .section {
+                flex-direction: column;
+            }
+
+            .section.reverse {
+                flex-direction: column;
+            }
+
+            .section img,
+            .text {
+                width: 100%;
+            }
+        }
+
+        .header {
+            z-index: 1000;
+        }
+
+        .header-scrolled {
+            display: none !important;
+        }

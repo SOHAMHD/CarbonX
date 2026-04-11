@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Credits Explained | CarbonX</title>
+
+    <link rel="stylesheet" href="static/CSS/blogs.css">
+    <link rel="stylesheet" href="static/CSS/home.css">
+
+</head>
+
+<body>
+
+    {% include 'navbar.html' %}
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Simple Ways to Reduce Your Carbon Footprint</h1>
+            <p>Practical changes that go beyond awareness.</p>
+        </div>
+    </section>
+
+    <!-- CONTENT -->
+    <div class="container">
+
+        <!-- SECTION 1 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64">
+            <div class="text">
+                <h2>Start With What You Can Control</h2>
+                <p>
+                    Reducing your carbon footprint does not require a complete lifestyle overhaul. The most effective
+                    changes often come from focusing on high-impact areas—transportation, energy, and consumption.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e">
+            <div class="text">
+                <h2>Transportation Matters More Than You Think</h2>
+                <p>
+                    Travel is one of the largest contributors to individual emissions. Small adjustments—such as using
+                    public transport, carpooling, or reducing unnecessary trips—can significantly lower your footprint
+                    over time.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7">
+            <div class="text">
+                <h2>Rethinking Energy Use </h2>
+                <p>
+                    Electricity consumption is another major factor. Simple habits like reducing unnecessary usage,
+                    improving efficiency, or choosing renewable sources can create measurable impact.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 4 -->
+        <div class="section reverse">
+            <img src="https://images.unsplash.com/photo-1526779259212-939e64788e3c">
+            <div class="text">
+                <h2>Conscious Consumption</h2>
+                <p>
+                    What you buy—and how often—matters. Fast consumption cycles lead to higher emissions through
+                    production, transportation, and waste. Choosing durable, sustainable products reduces this impact.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECTION 5 -->
+        <div class="section">
+            <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7">
+            <div class="text">
+                <h2>The Role of Offsetting</h2>
+                <p>Even with the best efforts, some emissions remain unavoidable. Offsetting allows you to take
+                    responsibility for that remainder. The key is balance—reduce where possible, offset what you cannot.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

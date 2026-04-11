@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="static/CSS/home.css">
+    <style>
+        /* PAGE WRAPPER */
+        body {
+            height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(0deg, #ffffff, #7ED387, #1B5E20 60%, #000000 100%);
+
+
+
+        }
+
+        .password-wrapper {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* CARD */
+
+        .password-card {
+            width: 400px;
+            padding: 35px;
+
+            background: white;
+
+            border-radius: 12px;
+
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        /* TITLE */
+
+        .password-title {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        /* FORM */
+
+        .password-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* INPUT FIELD */
+
+        .password-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .password-field label {
+            font-weight: 500;
+        }
+
+        .password-field input {
+            padding: 10px 12px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+
+            font-size: 14px;
+        }
+
+        /* BUTTON */
+
+        .password-btn {
+            margin-top: 10px;
+
+            padding: 12px;
+
+            background: #2ecc71;
+            color: white;
+
+            border: none;
+            border-radius: 6px;
+
+            font-size: 15px;
+            font-weight: 500;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .password-btn:hover {
+            background: #27ae60;
+        }
+
+        /* BACK LINK */
+
+        .password-back {
+            display: block;
+            text-align: center;
+
+            margin-top: 20px;
+
+            text-decoration: none;
+            color: #555;
+
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'navbar.html' %}
+    <div class="password-wrapper">
+
+        ```
+        <div class="password-card">
+
+            <h2 class="password-title">Change Password</h2>
+
+            <form method="POST" class="password-form">
+
+                <div class="password-field">
+                    <label>Current Password</label>
+                    <input type="password" name="current_password" required>
+                </div>
+
+                <div class="password-field">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" required>
+                </div>
+
+                <div class="password-field">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
+
+                <button type="submit" class="password-btn">
+                    Update Password
+                </button>
+
+            </form>
+
+            <a href="{{ url_for('profile') }}" class="password-back">
+                ← Back to Profile
+            </a>
+
+        </div>
+        ```
+
+    </div>
+
+    <script src="static/js/script.js"></script>
+</body>
+
+</html>

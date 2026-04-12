@@ -507,3 +507,26 @@ if (searchInput && suggestionsBox) {
 
     });
 }
+
+
+(function () {
+    var counter = document.getElementById('counterSection');
+    var heroEl = document.querySelector('.hero-container');
+
+    if (!counter || !heroEl) return;
+
+    function onScroll() {
+        /* heroEl.offsetHeight = full height of the hero section */
+        var heroBottom = heroEl.offsetTop + heroEl.offsetHeight;
+        var scrolledPast = window.scrollY + window.innerHeight * 0.15 > heroEl.offsetHeight;
+
+        if (scrolledPast) {
+            counter.classList.add('co2-hidden');
+        } else {
+            counter.classList.remove('co2-hidden');
+        }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll(); // run once on load
+}());

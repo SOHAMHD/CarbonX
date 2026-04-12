@@ -17,46 +17,65 @@
 
 <body>
 
-    <header class="header">
+    <!-- ================= DESKTOP NAV ================= -->
+    <header class="header desktop-nav">
 
         <div class="logo">🌱 CarbonX</div>
 
 
-        <nav class="nav">
-            <div class="header-right">
-                <div class="mode-toggle">
-                    <button class="mode-btn active" id="btn-personal" onclick="switchMode('personal')">Personal</button>
-                    <button class="mode-btn" id="btn-factory" onclick="switchMode('factory')">Industry</button>
-                </div>
-            </div>
 
+        <nav class="nav">
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="switchMode('personal')">Personal</button>
+                <button class="mode-btn" onclick="switchMode('factory')">Industry</button>
+            </div>
             <a href="/">Home</a>
             <a href="/store">Projects</a>
             <a href="/about">About</a>
             <a href="/cart" class="cart-link">
-
                 Cart
-
                 {% if cart_count > 0 %}
                 <span class="cart-badge">{{ cart_count }}</span>
                 {% endif %}
-
             </a>
+
             {% if current_user.is_authenticated %}
-
-            <img src="{{ url_for('static', filename='images/person-circle-outline.svg') }}" class="user-icon"
-                onclick="openMenu()">
-
+            <div class="user-avatar desktop-only" onclick="openMenu()" title="Profile">
+                {{ current_user.username[0]|upper }}
+            </div>
             {% else %}
-
             <a href="{{ url_for('login', next=request.path) }}">Login</a>
-
             {% endif %}
 
         </nav>
 
     </header>
 
+
+    <!-- ================= MOBILE NAV ================= -->
+    <header class="header mobile-nav">
+
+        <div class="logo">🌱 CarbonX</div>
+
+        <div class="hamburger" onclick="toggleMenu()">☰</div>
+
+        <nav class="nav" id="mobileNav">
+            <a href="/">Home</a>
+            <a href="/store">Projects</a>
+            <a href="/about">About</a>
+            <a href="/cart">Cart</a>
+        </nav>
+
+    </header>
+
+    <!-- MOBILE TOGGLE (below navbar) -->
+    <div class="mobile-toggle">
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="switchMode('personal')">Personal</button>
+            <button class="mode-btn" onclick="switchMode('factory')">Industry</button>
+        </div>
+    </div>
+    <!-- ✅ MODE TOGGLE (MOVED OUTSIDE HEADER) -->
 
     {% if current_user.is_authenticated %}
 
@@ -885,6 +904,24 @@ td{padding:8px;border-bottom:1px solid #f0f0f0;font-size:13px}
         fcIdx = Math.floor(Math.random() * FC.length);
         fcRender(false); fcRestart();
     </script>
+    </script>
+    <script>
+        function toggleMenu() {
+            document.getElementById("mobileNav").classList.toggle("active");
+        }
+
+        /* AUTO CLOSE MENU ON CLICK */
+        document.querySelectorAll(".nav a").forEach(link => {
+            link.addEventListener("click", () => {
+                document.getElementById("mobileNav").classList.remove("active");
+            });
+        });
+    </script>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById("mobileNav").classList.toggle("active");
+        }
     </script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 

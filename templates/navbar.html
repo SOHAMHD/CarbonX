@@ -1,80 +1,323 @@
-<header class="header">
+<header class="header" id="mainHeader">
 
     <div class="logo">🌱 CarbonX</div>
 
-    <nav class="nav">
+    <!-- Desktop nav — hidden on mobile via CSS -->
+    <nav class="nav" id="desktopNav">
 
         <a href="/">Home</a>
         <a href="/store">Projects</a>
         <a href="/about">About</a>
         <a href="/calculator">Calculate</a>
+
         <a href="/cart" class="cart-link">
-
             Cart
-
             {% if cart_count > 0 %}
             <span class="cart-badge">{{ cart_count }}</span>
             {% endif %}
-
         </a>
-        {% if current_user.is_authenticated %}
 
-        <div class="user-avatar" onclick="openMenu()" title="Profile">
+        {% if current_user.is_authenticated %}
+        <div class="user-avatar desktop-only" onclick="openMenu()" title="Profile">
             {{ current_user.username[0]|upper }}
         </div>
-
         {% else %}
-
         <a href="{{ url_for('login', next=request.path) }}">Login</a>
-
         {% endif %}
 
     </nav>
 
+    <!-- Hamburger button — visible only on mobile/tablet (≤900px) -->
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Open navigation menu">
+        <span class="hbar"></span>
+        <span class="hbar"></span>
+        <span class="hbar"></span>
+    </button>
+
 </header>
 
+<!-- Dark overlay behind side menus -->
+<div id="menuOverlay" onclick="closeMobileMenu()"></div>
 
-{% if current_user.is_authenticated %}
-
-<div id="userMenu" class="side-menu">
+<!-- ── MOBILE NAV MENU ── -->
+<div class="side-menu" id="mobileMenu">
 
     <div class="menu-header">
-
         <div class="menu-profile">
-
-            <div class="avatar">
+            {% if current_user.is_authenticated %}
+            <!-- Show first letter avatar when logged in -->
+            <div class="avatar" style="background: #A8FF60; color: #000; font-size: 18px; font-weight: 700;">
                 {{ current_user.username[0]|upper }}
             </div>
-
             <div class="profile-text">
-                <span class="username">
-                    {{ current_user.username }}
-                </span>
-
+                <span class="menu-title">{{ current_user.username }}</span>
                 <small>Carbon Investor</small>
             </div>
-
+            {% else %}
+            <!-- Guest state -->
+            <div class="avatar" style="background: #A8FF60; color: #000; font-size: 18px;">🌱</div>
+            <div class="profile-text">
+                <span class="menu-title">CarbonX</span>
+                <small>Navigation</small>
+            </div>
+            {% endif %}
         </div>
-
-        <button class="close-btn" onclick="closeMenu()">✕</button>
-
+        <button class="close-btn" onclick="closeMobileMenu()">✕</button>
     </div>
 
-
     <div class="menu-links">
+        <a href="/">Home</a>
+        <a href="/store">Projects</a>
+        <a href="/about">About</a>
+        <a href="/calculator">Calculate</a>
+        <a href="/cart" class="cart-link-mobile">
+            Cart
+            {% if cart_count > 0 %}
+            <span class="cart-badge-mobile">{{ cart_count }}</span>
+            {% endif %}
+        </a>
 
+        <hr style="border: none; border-top: 1px solid #ddd; margin: 8px 0;">
+
+        {% if current_user.is_authenticated %}
         <a href="/profile">My Profile</a>
         <a href="#">Orders</a>
-        <a href="/cart">My Cart</a>
-        <a href="#">Settings</a>
-
-
-        <hr>
-
         <a href="{{ url_for('logout') }}" class="logout">Logout</a>
-
+        {% else %}
+        <a href="{{ url_for('login', next=request.path) }}">Login</a>
+        {% endif %}
     </div>
 
 </div>
 
+<!-- ── USER PROFILE MENU (desktop avatar click, logged-in only) ── -->
+{% if current_user.is_authenticated %}
+<div id="userMenu" class="side-menu">
+
+    <div class="menu-header">
+        <div class="menu-profile">
+            <div class="avatar">
+                {{ current_user.username[0]|upper }}
+            </div>
+            <div class="profile-text">
+                <span class="menu-title">{{ current_user.username }}</span>
+                <small>Carbon Investor</small>
+            </div>
+        </div>
+        <button class="close-btn" onclick="closeMenu()">✕</button>
+    </div>
+
+    <div class="menu-links">
+        <a href="/profile">My Profile</a>
+        <a href="#">Orders</a>
+        <a href="/cart">My Cart</a>
+        <a href="#">Settings</a>
+        <hr style="border: none; border-top: 1px solid #ddd; margin: 8px 0;">
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+
+</div>
 {% endif %}
+
+
+<style>
+    /* ── SIDE MENU WIDTH ── */
+    .side-menu {
+        width: 320px;
+        right: -340px;
+        /* fully hidden off-screen */
+        transition: right 0.3s ease;
+    }
+
+    .side-menu.active {
+        right: 0;
+    }
+
+    /* ── HAMBURGER BUTTON ── */
+    .hamburger-btn {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.2s ease, border-color 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+        background: rgba(168, 255, 96, 0.12);
+        border-color: #A8FF60;
+    }
+
+    .hbar {
+        width: 18px;
+        height: 2px;
+        background: #fff;
+        border-radius: 2px;
+        transition: transform 0.3s ease, opacity 0.3s ease, width 0.3s ease;
+        display: block;
+    }
+
+    .hamburger-btn.open .hbar:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .hamburger-btn.open .hbar:nth-child(2) {
+        opacity: 0;
+        width: 0;
+    }
+
+    .hamburger-btn.open .hbar:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* ── MENU TITLE ── */
+    .side-menu .menu-title {
+        font-weight: 600;
+        font-size: 15px;
+        color: #1a1a1a !important;
+        text-decoration: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block;
+    }
+
+    /* ── MENU LINKS ── */
+    .side-menu .menu-links {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0;
+        margin-top: 8px;
+    }
+
+    .side-menu .menu-links a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 8px;
+        color: #222;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.2s ease, color 0.2s ease;
+        margin-left: 0 !important;
+    }
+
+    .side-menu .menu-links a:hover {
+        background: #e8f5e0;
+        color: #16a34a;
+    }
+
+    .side-menu .menu-links a.logout {
+        color: #e74c3c;
+    }
+
+    .side-menu .menu-links a.logout:hover {
+        background: #fde8e8;
+        color: #c0392b;
+    }
+
+    .cart-badge-mobile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: red;
+        color: white;
+        font-size: 10px;
+        font-weight: bold;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        margin-left: 4px;
+    }
+
+    .desktop-only {
+        display: flex;
+    }
+
+    /* ── BREAKPOINT ── */
+    @media (max-width: 900px) {
+        .hamburger-btn {
+            display: flex;
+        }
+
+        #desktopNav {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 901px) {
+        .hamburger-btn {
+            display: none !important;
+        }
+
+        #mobileMenu {
+            display: none !important;
+            right: -340px !important;
+        }
+    }
+</style>
+
+
+<script>
+    /* ── MOBILE MENU ── */
+    function toggleMobileMenu() {
+        var menu = document.getElementById('mobileMenu');
+        if (menu.classList.contains('active')) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
+        }
+    }
+
+    function openMobileMenu() {
+        document.getElementById('mobileMenu').classList.add('active');
+        document.getElementById('menuOverlay').classList.add('active');
+        document.getElementById('hamburgerBtn').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileMenu() {
+        document.getElementById('mobileMenu').classList.remove('active');
+        document.getElementById('menuOverlay').classList.remove('active');
+        document.getElementById('hamburgerBtn').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    /* ── USER PROFILE MENU (desktop) ── */
+    function openMenu() {
+        document.getElementById('userMenu').classList.add('active');
+        document.getElementById('menuOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('menuOverlay').onclick = closeMenu;
+    }
+
+    function closeMenu() {
+        var userMenu = document.getElementById('userMenu');
+        if (userMenu) userMenu.classList.remove('active');
+        document.getElementById('menuOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+        document.getElementById('menuOverlay').onclick = closeMobileMenu;
+    }
+
+    /* ── SCROLL: glass effect on header ── */
+    window.addEventListener('scroll', function () {
+        var header = document.getElementById('mainHeader');
+        if (header) {
+            if (window.scrollY > 50) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        }
+    });
+</script>

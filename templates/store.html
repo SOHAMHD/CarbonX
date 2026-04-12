@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CarbonX Store</title>
 
 
@@ -10,12 +11,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='CSS/home.css') }}">
 
 
+
+
 </head>
 
 <body>
 
-
     {% include 'navbar.html' %}
+
     <!-- HERO SEARCH -->
 
     <section class="hero">
@@ -211,25 +214,129 @@
 
         </div>
 
-    </section>
-    {% include 'footer.html' %}
 
-    <script>
-        const productsData = [
 
-            {% for product in products %}        {
-            id: "{{ product.id }}",
-                name: "{{ product.name }}",
-                    category: "{{ product.category }}"
-        } {% if not loop.last %}, {% endif %}
-        {% endfor %}
+        {% include 'footer.html' %}
+
+
+
+        <script>
+            const productsData = [
+
+                {% for product in products %}        {
+                id: "{{ product.id }}",
+                    name: "{{ product.name }}",
+                        category: "{{ product.category }}"
+            } {% if not loop.last %}, {% endif %}
+            {% endfor %}
 ];
-    </script>
+        </script>
 
 
+        <script>
+            function toggleMenu() {
+                const nav = document.getElementById("navMenu");
+                nav.classList.toggle("active");
+            }
+        </script>
 
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+        <!-- FLOATING CART BAR -->
+        <div class="float-cart" id="floatCart" onclick="window.location.href='/cart'">
+            <div class="float-cart-left">
+                <span class="float-cart-count" id="floatCartCount">0 items</span>
+                <span class="float-cart-total" id="floatCartTotal">$0.00</span>
+            </div>
+            <button class="float-cart-btn">
+                <span class="float-cart-icon">🛒</span> View Cart →
+            </button>
+        </div>
+
+        <script>
+            // ── Float-cart state ─────────────────────────────────
+            // Bootstrap from server-rendered cart_dict
+            const _floatCart = {};
+
+            {% for product in products %}
+            {% if product.id in cart_dict %}
+            _floatCart["{{ product.id }}"] = {
+                qty: {{ cart_dict[product.id] }},
+            price: { { product.price } }
+    };
+            {% endif %}
+            {% endfor %}
+
+            function _updateFloatCart() {
+                let totalQty = 0, totalPrice = 0;
+                for (const id in _floatCart) {
+                    totalQty += _floatCart[id].qty;
+                    totalPrice += _floatCart[id].qty * _floatCart[id].price;
+                }
+
+                const bar = document.getElementById('floatCart');
+                const count = document.getElementById('floatCartCount');
+                const total = document.getElementById('floatCartTotal');
+
+                count.textContent = totalQty === 1 ? '1 item' : `${totalQty} items`;
+                total.textContent = `$${totalPrice.toFixed(2)}`;
+
+                if (totalQty > 0) {
+                    bar.classList.add('visible');
+                    // bump animation
+                    bar.classList.remove('bump');
+                    void bar.offsetWidth; // reflow
+                    bar.classList.add('bump');
+                } else {
+                    bar.classList.remove('visible');
+                }
+            }
+
+            // ── Patch existing cart functions ────────────────────
+            // We wrap addToCart & updateCart so the float bar stays in sync
+            // without touching your existing script.js logic.
+
+            document.addEventListener('DOMContentLoaded', () => {
+
+                // Grab product prices from the already-rendered productsData array
+                const _priceMap = {};
+                productsData.forEach(p => {
+                    // price isn't in productsData, read from DOM
+                    const priceEl = document.querySelector(
+                        `.card[data-name="${CSS.escape(p.name)}"] .price`
+                    );
+                    if (priceEl) {
+                        _priceMap[p.id] = parseFloat(priceEl.textContent.replace('$', '')) || 0;
+                    }
+                });
+
+                // Patch addToCart
+                const _origAdd = window.addToCart;
+                window.addToCart = function (productId) {
+                    _origAdd(productId);
+                    if (!_floatCart[productId]) {
+                        _floatCart[productId] = { qty: 1, price: _priceMap[productId] || 0 };
+                    } else {
+                        _floatCart[productId].qty += 1;
+                    }
+                    _updateFloatCart();
+                };
+
+                // Patch updateCart
+                const _origUpdate = window.updateCart;
+                window.updateCart = function (productId, delta) {
+                    _origUpdate(productId, delta);
+                    if (_floatCart[productId]) {
+                        _floatCart[productId].qty = Math.max(0, _floatCart[productId].qty + delta);
+                        if (_floatCart[productId].qty === 0) delete _floatCart[productId];
+                    }
+                    _updateFloatCart();
+                };
+
+                // Show bar immediately if cart already has items on page load
+                _updateFloatCart();
+            });
+        </script>
 
 
 </body>

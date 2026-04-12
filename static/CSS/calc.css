@@ -1009,3 +1009,176 @@ input[type="range"]::-webkit-slider-thumb {
 small {
     color: #000;
 }
+
+/* =========================
+   DEFAULT (DESKTOP)
+========================= */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Keep toggle inline */
+.mode-toggle-container {
+    display: flex;
+    align-items: center;
+}
+
+/* Hide hamburger on desktop */
+.hamburger {
+    display: none;
+}
+
+/* =========================
+   MOBILE (<900px)
+========================= */
+
+@media (max-width: 900px) {
+
+    .header {
+        flex-wrap: wrap;
+        padding: 15px 20px;
+    }
+
+    /* SHOW hamburger */
+    .hamburger {
+        display: block;
+    }
+
+    /* Move toggle BELOW navbar */
+    .mode-toggle-container {
+        order: 3;
+        /* pushes it below */
+        width: 100%;
+        margin-top: 10px;
+
+        display: flex;
+        justify-content: center;
+    }
+
+    .mode-toggle {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .mode-btn {
+        flex: 1;
+    }
+
+    /* NAV dropdown */
+    .nav {
+        position: absolute;
+        top: 65px;
+        left: 0;
+        width: 100%;
+
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(10px);
+
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+
+        padding: 20px 0;
+        display: none;
+        z-index: 999;
+    }
+
+    .nav.active {
+        display: flex;
+    }
+
+    .nav a {
+        margin: 0;
+        font-size: 18px;
+    }
+}
+
+
+
+/* =========================
+   VISIBILITY CONTROL
+========================= */
+
+.desktop-nav {
+    display: flex;
+}
+
+.mobile-nav {
+    display: none;
+}
+
+.mobile-toggle {
+    display: none;
+}
+
+/* =========================
+   MOBILE (<900px)
+========================= */
+
+@media (max-width: 900px) {
+
+    /* Switch navbars */
+    .desktop-nav {
+        display: none;
+    }
+
+    .mobile-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+    }
+
+    /* Hamburger */
+    .hamburger {
+        font-size: 26px;
+        color: white;
+        cursor: pointer;
+    }
+
+    /* Dropdown menu */
+    .mobile-nav .nav {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(10px);
+
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+
+        padding: 20px 0;
+        display: none;
+    }
+
+    .mobile-nav .nav.active {
+        display: flex;
+    }
+
+    /* Toggle BELOW navbar */
+    .mobile-toggle {
+        display: flex;
+        justify-content: center;
+        margin-top: 70px;
+        padding: 10px;
+    }
+
+    .mobile-toggle .mode-toggle {
+        width: 100%;
+        max-width: 400px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .mobile-toggle .mode-btn {
+        flex: 1;
+    }
+}

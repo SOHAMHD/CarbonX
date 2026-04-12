@@ -299,6 +299,16 @@
                 height: auto;
             }
         }
+
+        #counterSection {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        #counterSection.co2-hidden {
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+        }
     </style>
 </head>
 

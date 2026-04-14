@@ -1,21 +1,21 @@
 /* ── DESIGN TOKENS ───────────────────────────────────── */
 :root {
-    --bg: #0a0f0b;
-    --bg2: #0d1410;
-    --surface: #111a12;
-    --surface2: #162018;
-    --border: #1d2e1f;
-    --border2: #243627;
-    --green: #34d399;
-    --green-dim: #10b981;
-    --green-glow: rgba(52, 211, 153, .15);
-    --green-faint: rgba(52, 211, 153, .07);
-    --amber: #fbbf24;
-    --red: #f87171;
-    --blue: #60a5fa;
-    --text: #e2ede4;
-    --text2: #a8c0aa;
-    --muted: #5a7a5e;
+    --bg: #f4f7f4;
+    --bg2: #edf2ed;
+    --surface: #ffffff;
+    --surface2: #f0f5f0;
+    --border: #d4e4d6;
+    --border2: #c2d9c5;
+    --green: #16a34a;
+    --green-dim: #15803d;
+    --green-glow: rgba(22, 163, 74, .15);
+    --green-faint: rgba(22, 163, 74, .07);
+    --amber: #d97706;
+    --red: #dc2626;
+    --blue: #2563eb;
+    --text: #0f1f11;
+    --text2: #3a5c3d;
+    --muted: #6b8f6e;
     --mono: 'DM Mono', monospace;
     --sans: 'DM Sans', sans-serif;
     --display: 'Syne', sans-serif;
@@ -41,8 +41,8 @@ body::before {
     position: fixed;
     inset: 0;
     background-image:
-        linear-gradient(rgba(52, 211, 153, .025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(52, 211, 153, .025) 1px, transparent 1px);
+        linear-gradient(rgba(22, 163, 74, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 163, 74, .04) 1px, transparent 1px);
     background-size: 44px 44px;
     pointer-events: none;
     z-index: 0;
@@ -53,7 +53,7 @@ body::before {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(10, 15, 11, .92);
+    background: rgba(244, 247, 244, .95);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
     padding: 0 2rem;
@@ -237,7 +237,7 @@ aside {
 }
 
 .field select option {
-    background: #141a15;
+    background: #ffffff;
 }
 
 .field-row {
@@ -304,9 +304,9 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .calc-btn:hover {
-    background: #6ee7b7;
+    background: #15803d;
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(52, 211, 153, .3);
+    box-shadow: 0 8px 24px rgba(22, 163, 74, .25);
 }
 
 .calc-btn:active {
@@ -358,7 +358,7 @@ input[type="range"]::-webkit-slider-thumb {
     right: -80px;
     width: 280px;
     height: 280px;
-    background: radial-gradient(circle, rgba(52, 211, 153, .1), transparent 65%);
+    background: radial-gradient(circle, rgba(22, 163, 74, .08), transparent 65%);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -662,7 +662,7 @@ input[type="range"]::-webkit-slider-thumb {
 
 .offset-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--green), #6ee7b7);
+    background: linear-gradient(90deg, var(--green), #15803d);
     border-radius: 5px;
     transition: width 1.2s cubic-bezier(.4, 0, .2, 1);
 }
@@ -694,7 +694,7 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .offset-cta:hover {
-    background: #6ee7b7;
+    background: #15803d;
 }
 
 .offset-hero-right {
@@ -865,7 +865,7 @@ input[type="range"]::-webkit-slider-thumb {
 .netzero-fill {
     height: 100%;
     border-radius: 4px;
-    background: linear-gradient(90deg, var(--green), #6ee7b7);
+    background: linear-gradient(90deg, var(--green), #15803d);
     transition: width 1.2s ease;
 }
 
@@ -1003,11 +1003,11 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .username {
-    color: #000;
+    color: var(--text);
 }
 
 small {
-    color: #000;
+    color: var(--muted);
 }
 
 /* =========================
@@ -1076,7 +1076,7 @@ small {
         left: 0;
         width: 100%;
 
-        background: rgba(0, 0, 0, 0.95);
+        background: rgba(244, 247, 244, 0.97);
         backdrop-filter: blur(10px);
 
         flex-direction: column;
@@ -1097,7 +1097,6 @@ small {
         font-size: 18px;
     }
 }
-
 
 
 /* =========================
@@ -1137,7 +1136,7 @@ small {
     /* Hamburger */
     .hamburger {
         font-size: 26px;
-        color: white;
+        color: var(--text);
         cursor: pointer;
     }
 
@@ -1148,7 +1147,7 @@ small {
         left: 0;
         width: 100%;
 
-        background: rgba(0, 0, 0, 0.95);
+        background: rgba(244, 247, 244, 0.97);
         backdrop-filter: blur(10px);
 
         flex-direction: column;

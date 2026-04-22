@@ -805,3 +805,13 @@ body {
         font-size: 19px;
     }
 }
+
+.cart-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+}
+
+.buy-now-btn {
+    background: linear-gradient(135deg, #ff7a18, #ff4d4d) !important;

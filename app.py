@@ -12,15 +12,11 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = "carbonxsecret"
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///users.db"
 
-# ─────────────────────────────────────────────────────
-#  RAZORPAY CONFIG  ← paste your keys here
-# ─────────────────────────────────────────────────────
+
 RAZORPAY_KEY_ID     = "rzp_test_XXXXXXXXXXXXXXXX"   # ← your Key ID
 RAZORPAY_KEY_SECRET = "XXXXXXXXXXXXXXXXXXXXXXXX"    # ← your Key Secret
 
-# ─────────────────────────────────────────────────────
-#  GMAIL CONFIG  ← for order confirmation emails
-# ─────────────────────────────────────────────────────
+
 app.config["MAIL_SERVER"]         = "smtp.gmail.com"
 app.config["MAIL_PORT"]           = 587
 app.config["MAIL_USE_TLS"]        = True
@@ -465,9 +461,7 @@ def verify_payment():
     })
 
 
-# ─────────────────────────────────────────────────────
-#  SIMPLE PAYMENT — no Razorpay needed
-# ─────────────────────────────────────────────────────
+
 @app.route("/process-payment", methods=["POST"])
 @login_required
 def process_payment():
